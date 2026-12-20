@@ -27,13 +27,15 @@ function ring([x0,z0,x1,z1],gaps=[]){
   for(const [a,b] of cut('e',z0,z1))out.push([x1,a,x1+T,b]);
   return out;
 }
-export const WALLS=[
-  ...ring(ROOMS.lobby.rect,[{side:'n',a:-1,b:1}]),
-  ...ring(ROOMS.corridor.rect,[{side:'n',a:-1,b:1},{side:'s',a:-1,b:1},{side:'w',a:-10.9,b:-9.5}]),
-  ...ring(ROOMS.hidden.rect,[{side:'e',a:-10.9,b:-9.5}]),
-  ...ring(ROOMS.stage.rect,[{side:'s',a:-1,b:1},{side:'w',a:-20.2,b:-18.6}]),
-  ...ring(ROOMS.archive.rect,[{side:'e',a:-20.2,b:-18.6}])
+const RINGS=[
+  ['lobby',[{side:'n',a:-1,b:1}]],
+  ['corridor',[{side:'n',a:-1,b:1},{side:'s',a:-1,b:1},{side:'w',a:-10.9,b:-9.5}]],
+  ['hidden',[{side:'e',a:-10.9,b:-9.5}]],
+  ['stage',[{side:'s',a:-1,b:1},{side:'w',a:-20.2,b:-18.6}]],
+  ['archive',[{side:'e',a:-20.2,b:-18.6}]]
 ];
+export const WALLS=[],WALL_ROOMS=[];
+for(const [id,gaps] of RINGS)for(const b of ring(ROOMS[id].rect,gaps)){WALLS.push(b);WALL_ROOMS.push(id);}
 // Imported set pieces. Each isometric room cell is 3.65 m; the baked furniture boxes are cell-local.
 export const CELL=3.65;
 export const BOOTHS=[
@@ -61,7 +63,8 @@ export const PROPS=[
   {id:'set-table-e',box:[2.3,-23.2,2.75,-22.6]},
   {id:'club-crt',box:[-4.6,-16.6,-3.8,-15.8]},
   // Archive: the television pile and the exit console.
-  {id:'pile',box:[-12.7,-21.2,-9.3,-17.8]},
+  {id:'pile',box:[-12.8,-21.4,-9.2,-17.9]},
+  {id:'shelf',box:[-12,-15.9,-10,-15.5]},
   // Hidden room: one chair, one small set.
   {id:'hidden-crt',box:[-5.9,-10.6,-5.2,-9.8]}
 ];
@@ -80,9 +83,9 @@ export const INTERACTABLES=[
   {id:'club-encounter-seat',x:-2.6,z:-15.2,range:1.8,label:'Look at the second sleeping bag',kind:'clubEncounter',encounter:'enc.club.saved_seat'},
   {id:'club-encounter-sign',x:1.3,z:-12.4,range:1.8,label:'Read the running order',kind:'clubEncounter',encounter:'enc.club.sign_rewrite'},
   {id:'club-encounter-hidden',x:-5.0,z:-10.2,range:1.8,label:'Watch the small screen',kind:'clubEncounter',encounter:'enc.club.hidden_viewing_room'},
-  {id:'club-encounter-memo',x:-6.0,z:-17.9,range:1.8,label:'Read the staff memo',kind:'clubEncounter',encounter:'enc.club.documented_route'},
+  {id:'club-encounter-memo',x:-6.0,z:-16.4,range:1.4,label:'Read the staff memo',kind:'clubEncounter',encounter:'enc.club.documented_route'},
   {id:'door-archive',x:-6.1,z:-19.4,range:1.7,label:'Use the archive reader',kind:'door',door:'door-archive'},
-  {id:'tape',x:-11,z:-17.3,range:1.9,label:'Take the final recording',kind:'tape'},
+  {id:'tape',x:-11,z:-16.5,range:1.7,label:'Take the final recording',kind:'tape'},
   {id:'logout',x:-15,z:-19.5,range:1.9,label:'Stand at the LOG OUT door',kind:'logout'}
 ];
 export const ECHO_TARGET={id:'club-crt',x:-4.2,z:-16.2,range:4.2,cone:.5};

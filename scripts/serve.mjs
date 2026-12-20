@@ -1,0 +1,4 @@
+// Minimal static server for dist/ (no dependencies). Usage: node scripts/serve.mjs [port]
+import {createServer} from 'node:http';import {readFile} from 'node:fs/promises';import {resolve,extname,normalize} from 'node:path';
+const root=resolve(import.meta.dirname,'../dist'),port=Number(process.argv[2])||8080,types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.glb':'model/gltf-binary','.json':'application/json'};
+createServer(async(req,res)=>{try{const path=normalize(decodeURIComponent(new URL(req.url,'http://x').pathname)).replace(/^([/\\])+/,''),file=resolve(root,path||'index.html');if(!file.startsWith(root))throw Error('outside');const data=await readFile(file);res.writeHead(200,{'content-type':types[extname(file)]||'application/octet-stream','cache-control':'no-store'});res.end(data);}catch{res.writeHead(404);res.end('Not found');}}).listen(port,'127.0.0.1',()=>console.log(`DEAD AIR v0.3 at http://127.0.0.1:${port}/`));

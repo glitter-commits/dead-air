@@ -1,0 +1,147 @@
+{
+  "date": "2026-12-20T11:13:26.359Z",
+  "command": "node tests/smoke.mjs",
+  "renderer": "Headless Chromium, software WebGL (SwiftShader), 1280x720",
+  "results": [
+    {
+      "name": "fresh launch: portal renders, no errors, unbuilt tiles are not buttons",
+      "ok": true,
+      "ms": 4094
+    },
+    {
+      "name": "movement: keys move the player, walls stop it, pause freezes it, reload continues",
+      "ok": true,
+      "ms": 22180
+    },
+    {
+      "name": "full playthrough in the browser: warm profile",
+      "ok": true,
+      "ms": 91180
+    },
+    {
+      "name": "full playthrough in the browser: curious profile",
+      "ok": true,
+      "ms": 99445
+    },
+    {
+      "name": "full playthrough in the browser: neutral profile",
+      "ok": true,
+      "ms": 78708
+    },
+    {
+      "name": "the two adaptive paths differ, the neutral route is neutral, all three finish",
+      "ok": true,
+      "ms": 1
+    },
+    {
+      "name": "single-file build runs from disk (file://) with embedded assets",
+      "ok": true,
+      "ms": 4072
+    },
+    {
+      "name": "touch layout: on-screen stick moves the player on a phone-sized screen",
+      "ok": true,
+      "ms": 5092
+    },
+    {
+      "name": "legacy v0.2 game still opens from the portal copy",
+      "ok": true,
+      "ms": 1808
+    },
+    {
+      "name": "no console errors, failed requests or external network use",
+      "ok": true,
+      "ms": 0
+    }
+  ],
+  "perf": {
+    "loadMs": 3177,
+    "assets": {
+      "rooms.glb": {
+        "ms": 872,
+        "bytes": 484148,
+        "triangles": 20992,
+        "meshes": 342
+      },
+      "moon.glb": {
+        "ms": 1062,
+        "bytes": 1345628,
+        "triangles": 97415,
+        "meshes": 55
+      },
+      "crt.glb": {
+        "ms": 883,
+        "bytes": 1162668,
+        "triangles": 70553,
+        "meshes": 10
+      },
+      "draw": {
+        "calls": 128,
+        "triangles": 11181
+      }
+    },
+    "fps": {
+      "fps": 11,
+      "min": 11,
+      "frames": 276,
+      "draw": {
+        "calls": 91,
+        "triangles": 1034
+      }
+    }
+  },
+  "encounters": {
+    "warm": {
+      "encounters": {
+        "lobby": "enc.lobby.friend_ping",
+        "club": "enc.club.saved_seat",
+        "archive": "enc.archive.pet_escort"
+      },
+      "decisions": {
+        "pet.first": "ev.pet.greet",
+        "pet.route": "ev.pet.follow",
+        "lobby.anomaly": "ev.lobby.answer",
+        "reef.anomaly": "ev.reef.tap",
+        "club.response": "ev.club.sit",
+        "club.optional": "ev.club.optional",
+        "archive.route": "ev.route.direct",
+        "ending": "ev.end.preserve"
+      },
+      "ending": "preserve"
+    },
+    "curious": {
+      "encounters": {
+        "lobby": "enc.lobby.other_trace",
+        "club": "enc.club.hidden_viewing_room",
+        "archive": "enc.archive.all_channels"
+      },
+      "decisions": {
+        "pet.first": "ev.pet.leave",
+        "pet.route": "ev.pet.stay",
+        "lobby.anomaly": "ev.lobby.trace",
+        "reef.anomaly": "ev.reef.follow",
+        "club.response": "ev.club.behind",
+        "club.optional": "ev.club.optional",
+        "archive.route": "ev.route.wander",
+        "ending": "ev.end.beyond"
+      },
+      "ending": "beyond"
+    },
+    "neutral": {
+      "encounters": {
+        "lobby": "enc.lobby.other_trace",
+        "club": "enc.club.documented_route",
+        "archive": "enc.archive.plain_shelf"
+      },
+      "decisions": {
+        "lobby.anomaly": "ev.lobby.ignore",
+        "reef.anomaly": "ev.reef.count",
+        "club.response": "ev.club.rewind",
+        "archive.route": "ev.route.direct",
+        "ending": "ev.end.understand"
+      },
+      "ending": "understand"
+    }
+  },
+  "log": []
+}
