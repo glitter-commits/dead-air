@@ -8,6 +8,7 @@ import {createWorld} from './scene.js';
 import {createReefView,slotAt} from './reefview.js';
 import {explainHtml,esc} from './debrief.js';
 import * as audio from './audio.js';
+import {TITLE_ART} from './titleart.gen.js';
 const $=s=>document.querySelector(s),screen=$('#screen'),hud=$('#hud'),canvas=$('#view'),fx=$('#fx');
 const store=(()=>{try{localStorage.setItem('__da_t','1');localStorage.removeItem('__da_t');return localStorage;}catch{const m=new Map();return{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};}})();
 let state=G.loadGame(store)||G.newGame((Date.now()%2147483647)||1);
@@ -20,11 +21,17 @@ function caption(text,secs=4){if(!text||!state.settings.subtitles)return;const e
 function sfx(cue){const c=audio.play(cue);if(c)caption(c,3);}
 function toast(text){const el=$('#toast');if(!el)return;el.textContent=text;el.hidden=false;toastTimer=3.5;}
 const btn=(act,label,cls='',arg='')=>`<button type="button" class="btn ${cls}" data-act="${act}" data-arg="${esc(arg)}">${label}</button>`;
-function show(html,cls=''){screen.className=cls;screen.innerHTML=html;screen.hidden=false;paused=true;if(document.pointerLockElement)document.exitPointerLock();const f=screen.querySelector('[autofocus],button,input');f?.focus({preventScroll:true});}
+function show(html,cls=''){screen.className=cls;screen.innerHTML=html;screen.hidden=false;paused=true;if(document.pointerLockElement)document.exitPointerLock();const f=screen.querySelector('[autofocus],button,input');if(!cls.includes('titlebg'))f?.focus({preventScroll:true});}
 function closeScreen(){screen.hidden=true;screen.innerHTML='';paused=false;mode='world';keys.clear();renderHud();}
+// ---------- title (the v0.2 title screen, restored as the opening of v0.3) ----------
+const v2icon=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true"><path d="${d}"/></svg>`;
+function titleScreen(){mode='title';hud.hidden=true;document.documentElement.classList.add('title-on');const cont=state.flags.signedIn&&!state.flags.ended;
+  show(`<section class="title-screen v2title" id="title-screen"><header class="game-header"><div class="brand"><span class="brand-stamp">13</span><span>DEAD AIR<small>KIDSTATIC NETWORK</small></span></div><div class="top-tools"><button type="button" class="tool" id="settings-btn" data-act="settings" aria-label="Game settings and privacy">${v2icon('M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM9 2h6l1 4 4 1 2 5-3 3v5l-5 2-3-3H6l-4-5 3-4V6l4-4Z')}</button></div></header><div class="title-copy"><p class="eyebrow">A LOST BROADCAST FROM 2003</p><h1>DEAD<span>AIR</span><i class="slime-drip"></i></h1><p class="title-tagline">The show remembers you.</p><p class="title-description">The cameras are off. The sets are empty.<br>Something is still waiting for its cue.</p><div class="title-actions"><button type="button" class="orange-button" id="new-btn" data-act="titleplay">Play the lost episode ${v2icon('m8 4 13 8-13 8V4Z')}</button><button type="button" class="continue-button" id="continue-btn" data-act="titlecontinue" ${cont?'':'hidden'}>Continue the recording ${v2icon('M4 12h15m-6-6 6 6-6 6')}</button></div><p class="title-footnote">A short psychological horror game.<br>Your choices change what the show remembers.</p></div><div class="broadcast-bug"><span>PLEASE STAND BY</span><b>CH<span>13</span></b><small>KIDSTATIC NETWORK · LAST SHIFT</small></div></section>`,'titlebg');
+  $('#title-screen').style.setProperty('--hero-art',`url("${TITLE_ART}")`);}
+const leaveTitle=()=>document.documentElement.classList.remove('title-on');
 // ---------- portal ----------
 function portal(){mode='portal';hud.hidden=true;const cont=state.flags.signedIn&&!state.flags.ended,changed=state.flags.lobbyAnomaly,fr=changed?T.PORTAL.friendsAfter:T.PORTAL.friends;
-  show(`<div class="portal"><header><div class="logo">Kid<span>Static</span> World</div><div class="tag">${esc(T.PORTAL.tagline)}</div><div class="real">${btn('settings','⚙ Game settings &amp; privacy','real')}</div></header>
+  show(`<div class="portal"><header><div class="logo">Kid<span>Static</span> World</div><div class="tag">${esc(T.PORTAL.tagline)}</div><div class="real">${btn('totitle','← Title','link')}${btn('settings','⚙ Game settings &amp; privacy','real')}</div></header>
   <div class="cols"><section class="panel hero"><div class="closed">${esc(T.PORTAL.closed)}</div><h1>The Last Login</h1><p>Your account is still active.</p>${btn('play',cont?'CONTINUE':'PLAY','big')}${cont?btn('newgame','Start over','link'):''}
   <div class="online">Players online: <b id="online">0</b></div></section>
   <section class="panel"><h2>News</h2><ul class="news">${T.PORTAL.news.map(n=>`<li><b>${esc(n[0])}</b> ${esc(n[1])}</li>`).join('')}</ul></section>
@@ -110,6 +117,9 @@ function debrief(){mode='debrief';show(`<div class="sheet plain"><h1>Debrief</h1
 // ---------- actions ----------
 screen.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,arg=b.dataset.arg;audio.unlock();if(act!=='reef')audio.play('click');
   switch(act){
+    case 'titleplay':leaveTitle();portal();break;
+    case 'titlecontinue':leaveTitle();if(state.profile.consent===null)consent('signin');else startWorld();break;
+    case 'totitle':titleScreen();break;
     case 'play':if(state.profile.consent===null)consent('signin');else if(state.flags.ended){ending();}else if(state.flags.signedIn)startWorld();else signin();break;
     case 'newgame':if(confirmStep(b,'Start over? Tap again'))break;state=G.restart(state,{seed:(state.seed+1)});save();signin();break;
     case 'tileinfo':b.querySelector('span').textContent='Walk to the west side of the Lost Lobby to play it.';break;
@@ -125,12 +135,12 @@ screen.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b
     case 'close':{const next=afterClose;afterClose=null;closeScreen();if(next)next();break;}
     case 'reef':reefAction(arg);break;
     case 'reefclose':reefView=null;closeScreen();break;
-    case 'settings':settings(mode==='pause'?'pause':mode==='portal'?'portal':settingsBack);break;
-    case 'settingsback':applySettings();save();if(settingsBack==='pause'){mode='world';pause();}else portal();break;
+    case 'settings':if(mode==='title')leaveTitle();settings(mode==='pause'?'pause':mode==='portal'?'portal':mode==='title'?'title':settingsBack);break;
+    case 'settingsback':applySettings();save();if(settingsBack==='pause'){mode='world';pause();}else if(settingsBack==='title')titleScreen();else portal();break;
     case 'explain':explain(mode==='pause'?'pause':'settings');break;
     case 'explainback':if(explainBack==='pause'){mode='world';pause();}else settings();break;
     case 'resetprofile':if(confirmStep(b,'Reset profile? Tap again'))break;G.resetProfileOnly(state);save();b.textContent='Profile reset';break;
-    case 'wipe':if(confirmStep(b,'Delete everything? Tap again'))break;G.clearSave(store);state=G.newGame((Date.now()%2147483647)||1);applySettings();portal();break;
+    case 'wipe':if(confirmStep(b,'Delete everything? Tap again'))break;G.clearSave(store);state=G.newGame((Date.now()%2147483647)||1);applySettings();titleScreen();break;
     case 'export':{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([G.serialise(state)],{type:'application/json'}));a.download='dead-air-last-login-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);break;}
     case 'import':$('#importfile').click();break;
     case 'legacy':{const l=G.readLegacy(store);if(l){state.legacy=l.legacy;state.axesSeed=l.axesSeed;save();b.textContent=`Carried over: ${l.legacy.dominant||'nothing to carry'}`;b.disabled=true;}break;}
@@ -176,4 +186,4 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;requestAnimat
 requestAnimationFrame(frame);
 // Test and debugging hooks. They call the same functions the player's input does.
 globalThis.__da={get state(){return state;},get mode(){return mode;},get paused(){return paused;},perf,stats:()=>world?.stats(),status:()=>world?.status(),ready:()=>world?.ready,interact,toggleCamera,record,pause,warp(x,z,yaw=0){state.player.x=x;state.player.z=z;state.player.yaw=yaw;state.player.pitch=0;},nearest:()=>G.nearest(state)?.id||null,objective:()=>G.objective(state),summary:()=>summarise(state.profile)};
-applySettings();portal();
+applySettings();titleScreen();

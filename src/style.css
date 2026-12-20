@@ -42,3 +42,4 @@ label{display:block;margin:10px 0;font-weight:bold}input[type=text],#nick{displa
 .desk ul{margin-bottom:8px}
 body.reduce *{transition:none!important;animation:none!important}
 #hud.cam #prompt,#hud.cam #compass,#hud.cam #crosshair{display:none}
+#screen.titlebg{background:#15101d}

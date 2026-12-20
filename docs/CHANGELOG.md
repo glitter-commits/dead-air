@@ -1,5 +1,10 @@
 # Change log
 
+## v0.3.1 (2026-12-20): original title screen restored
+- The v0.2 title screen ("A LOST BROADCAST FROM 2003", DEAD AIR, TV pile, CH13 bug, 13 badge, settings button) is the opening screen again. "Play the lost episode" leads to the KidStatic World portal; "Continue the recording" appears when a save exists. The portal has a "Title" link back.
+- `scripts/extract-title.mjs` lifts the exact CSS rules and hero art out of `legacy/v0.2` at build time (legacy stays untouched) into `src/title.gen.css` and `src/game/titleart.gen.js`. Both are generated; do not edit by hand.
+- Checks: `npm test` 24/24; `node tests/smoke.mjs` 10/10 (one earlier run timed out in a playthrough step on the software renderer and passed on re-run).
+
 ## 0.3.0 "The Last Login" (2026-12-20)
 
 New, alongside the untouched v0.2 game:
