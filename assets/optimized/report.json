@@ -1,0 +1,38 @@
+[
+  {
+    "source": "low_poly_isometric_rooms.glb",
+    "output": "rooms.glb",
+    "sourceBytes": 1554192,
+    "outputBytes": 484148,
+    "sourceTriangles": 20992,
+    "outputTriangles": 15812,
+    "title": "Low Poly Isometric Rooms",
+    "author": "Brynn (https://sketchfab.com/Brynnnnn)",
+    "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "url": "https://sketchfab.com/3d-models/low-poly-isometric-rooms-d53af0ad289a403598ee2cb41d84608b"
+  },
+  {
+    "source": "technical_difficulties.glb",
+    "output": "crt.glb",
+    "sourceBytes": 8538328,
+    "outputBytes": 1162668,
+    "sourceTriangles": 103796,
+    "outputTriangles": 70553,
+    "title": "“Technical difficulties”",
+    "author": "ZIRODESIGN (https://sketchfab.com/zirodesign)",
+    "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "url": "https://sketchfab.com/3d-models/technical-difficulties-a1ece2af96c8488e960aab1bb264c37b"
+  },
+  {
+    "source": "neon_moon_bedroom.glb",
+    "output": "moon.glb",
+    "sourceBytes": 117385816,
+    "outputBytes": 1345628,
+    "sourceTriangles": 2883610,
+    "outputTriangles": 97415,
+    "title": "Neon Moon Bedroom",
+    "author": "dylanheyes (https://sketchfab.com/dylanheyes)",
+    "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "url": "https://sketchfab.com/3d-models/neon-moon-bedroom-3c0fc129e8774cf08d174f29fa52fbdd"
+  }
+]

@@ -1,0 +1,26 @@
+{
+  "name": "dead-air",
+  "version": "0.3.0",
+  "type": "module",
+  "private": true,
+  "description": "DEAD AIR v0.3: The Last Login. Original offline psychological horror vertical slice.",
+  "scripts": {
+    "assets": "node scripts/optimize-assets.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:legacy": "node --test legacy/v0.2/tests/*.test.mjs",
+    "smoke": "node tests/smoke.mjs",
+    "serve": "node scripts/serve.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": { "three": "^0.170.0" },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "@gltf-transform/core": "^4.1.0",
+    "@gltf-transform/extensions": "^4.1.0",
+    "@gltf-transform/functions": "^4.1.0",
+    "meshoptimizer": "^0.22.0",
+    "draco3dgltf": "^1.5.7",
+    "sharp": "^0.33.5"
+  }
+}
