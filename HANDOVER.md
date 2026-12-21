@@ -84,8 +84,9 @@ progress and none should be started alongside this one.
 
 1. Credits screen with the CC-BY attributions; confirm every licence.
 2. Measure on a real phone and laptop; tune lights, pixel ratio and the bedroom mesh.
-3. Replace the procedural lobby shell and archive walls with dressed sets (the vintage living room
-   modules are the obvious source).
+3. The lobby, corridor, viewing room, Midnight Club edges and archive now use KayKit furniture
+   (`dressing.glb`). The shell walls, floors and ceilings are still procedural boxes. A modelled
+   shell (the vintage living-room modules are the obvious source) is still open.
 4. Second minigame and world: Starbeat in `hypno_disco.glb` (rhythm and observation).
 5. Lunchbox Live (Snack Break) and Glitter Grove (Wish Garden, using the farm) as 3D versions of the
    original echo sets, bringing the digits 9 and 7 and the archive code back in 3D.

@@ -1,5 +1,18 @@
 # Change log
 
+## v0.3.2 (2026-12-21): KayKit dressing in the walkable rooms
+
+Procedural stand-ins (lobby beanbags, the viewing-room box chair, the archive box shelf) are replaced with pieces from the CC0 KayKit Furniture Bits and Mixed Bag 2 packs. One packed file, `assets/optimized/dressing.glb`, holds only the meshes that are placed. Each pack's CC0 licence is beside it.
+
+- Lost Lobby lounge: couch, two armchairs, coffee table, rug, standing lamp, cactus, two frames, books, a handheld console.
+- News-booth reception: desk, wood chair, rug, table lamp, books, a standing frame, a wall shelf, a small frame.
+- Corridor: two frames and a corner cobweb. The passage itself stays clear.
+- Unlisted viewing room: one chair facing the screen, side table, lamp, book, rug, broken mirror, frame, corner cobweb.
+- Midnight Club (east of the door, off the bedroom set): armchair, side table, lamp, book, rug, frame, ceiling cobweb. Sleeping bags and the echo television stay.
+- Broadcast archive: the FINAL tape sits on a cabinet, with a decorated wall shelf above it, two more cabinets along the north wall, one on the west wall, a review desk and chair, books, a frame, a broken mirror, and two cobwebs.
+
+Lighting, doors, interactables and the title / consent / portal flow are unchanged. Solid pieces have colliders; rugs, frames, cobwebs and tabletop objects do not. Checks: `npm test` 25/25, `npm run test:legacy` 10/10.
+
 ## v0.3.1 (2026-12-20): original title screen restored
 - The v0.2 title screen ("A LOST BROADCAST FROM 2003", DEAD AIR, TV pile, CH13 bug, 13 badge, settings button) is the opening screen again. "Play the lost episode" leads to the KidStatic World portal; "Continue the recording" appears when a save exists. The portal has a "Title" link back.
 - `scripts/extract-title.mjs` lifts the exact CSS rules and hero art out of `legacy/v0.2` at build time (legacy stays untouched) into `src/title.gen.css` and `src/game/titleart.gen.js`. Both are generated; do not edit by hand.

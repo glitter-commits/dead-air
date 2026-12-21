@@ -13,7 +13,7 @@ Nothing has been deployed or published.
 
 ## Play it
 
-- **Simplest:** open `dist/Dead_Air_v0.3.html` in a modern browser. It is one 4.8 MB file with everything
+- **Simplest:** open `dist/Dead_Air_v0.3.html` in a modern browser. It is one 5.6 MB file with everything
   inside and runs straight from disk. Keep `dist/legacy/` beside it if you want the Classic tile to work.
 - **Static hosting / local server:** `npm run serve`, then open http://127.0.0.1:8080/. The `dist/` folder
   can be put on any static host as it is.
@@ -28,12 +28,13 @@ Needs Node.js 20 or later. All dependencies are free and open source.
 
 ```sh
 npm install            # three, esbuild, gltf-transform, meshoptimizer, sharp (dev tooling only)
-npm test               # 24 unit tests: profile, director, chapter rules, saves, minigame
+npm test               # 25 unit tests: profile, director, chapter rules, saves, minigame, dressing colliders
 npm run test:legacy    # the original 10 v0.2 tests, unchanged
 npm run build          # writes dist/ and dist/Dead_Air_v0.3.html
 npm run smoke          # real browser playtest of dist/ (needs: npm i -D playwright && npx playwright install chromium)
 npm run serve          # static server for dist/ on port 8080
-npm run assets -- /path/to/unzipped/Dead-Air-Assets   # only to regenerate assets/optimized/
+npm run assets -- /path/to/unzipped/Dead-Air-Assets   # only to regenerate rooms/moon/crt
+npm run dressing -- /path/to/KayKit_Furniture_Bits_1.0_FREE /path/to/KayKit_Mixed_Bag_2_FREE
 ```
 
 ## What was actually run (2026-12-20)
@@ -113,8 +114,8 @@ The heaviest view is the Midnight Club set (about 97k triangles). Rooms that are
 
 ## Placeholders and limits
 
-- The lobby shell, corridor, hidden room and archive walls are simple procedural boxes, not modelled sets.
-- The television in the Midnight Club and all pets are procedural shapes.
+- The lobby shell, corridor, hidden room and archive walls are simple procedural boxes, not modelled sets. Furniture in those rooms is from the CC0 KayKit packs (`dressing.glb`); see `docs/ASSETS.md`.
+- The television in the Midnight Club, the sleeping bags and all pets are procedural shapes.
 - Five portal tiles are marked "Not built yet" and are not clickable.
 - There is no chase, no credits screen and no music. Sound is a few synthesised cues.
 - The encounter registry's cooldown and exclusivity fields are stored but not exercised by one chapter.
