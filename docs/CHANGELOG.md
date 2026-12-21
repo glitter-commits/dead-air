@@ -1,5 +1,15 @@
 # Change log
 
+## v0.3.3 (2026-12-21): Night Line and the staff dining room
+
+Two optimised environments already on this branch are now walkable, off the south of the Lost Lobby. They do not open Channel 13, the archive, or any ending.
+
+- `abandoned-metro-station.glb` is the Night Line: a red-lit platform with five carriages, reached by a door east of the lobby’s centre line. The middle of the south wall is still solid.
+- `retro-pizzeria-map.glb` is the staff dining room, through a side door at the station entrance. It is fan-made geometry and is credited under its original title. One texture in that file has no image; the loader points it at the first image so the file can parse, and the mesh that used it is not drawn.
+- Both are shown unlit, so baked and authored textures are not flattened by the room lights. A measurement mesh and two cubemap probes in the dining-room file are not drawn.
+- Asset credits (CC-BY-4.0, plus the optional KayKit CC0 line) open from the portal footer and the pause menu. Licence files sit beside the models.
+- The Night Line portal tile now points at that door. Lunchbox Live, Glitter Grove, Starbeat and Uplink City stay unavailable.
+
 ## v0.3.2 (2026-12-21): KayKit dressing in the walkable rooms
 
 Procedural stand-ins (lobby beanbags, the viewing-room box chair, the archive box shelf) are replaced with pieces from the CC0 KayKit Furniture Bits and Mixed Bag 2 packs. One packed file, `assets/optimized/dressing.glb`, holds only the meshes that are placed. Each pack's CC0 licence is beside it.

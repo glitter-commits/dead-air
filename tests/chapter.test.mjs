@@ -76,6 +76,23 @@ test('saves: current round-trip, old v0.2 fixture, missing keys, tampered and ma
   for(const bad of ['', 'broken json','null','[]','42','{"version":99}','{"version":3,"flags":7}'])assert.ok(G.parseSave(bad)===null||G.parseSave(bad).flags.signedIn===false,bad);
   store.setItem(G.SAVE_KEY,'{oops');assert.equal(G.loadGame(store),null);assert.equal(G.clearSave(store),true);
 });
+test('the night line and dining room are optional and do not open the chapter doors',()=>{
+  let held=W.stepMove({x:0,z:6.6},0,8,{});
+  assert.ok(held.z<8-W.PLAYER_RADIUS+.02,'the centre of the south wall still stops you');
+  assert.equal(W.roomAt(0,7.4),'lobby');
+  let through=W.stepMove({x:3.3,z:6.6},0,8,{});
+  assert.ok(through.z>9,'the night line door is open');
+  assert.equal(W.roomAt(3.3,10.4),'vestibule');
+  assert.ok(W.canStand(3.3,10.4));
+  assert.ok(W.canStand(W.CHECKPOINTS.nightline.x,W.CHECKPOINTS.nightline.z));
+  assert.ok(W.canStand(W.CHECKPOINTS.diner.x,W.CHECKPOINTS.diner.z));
+  assert.equal(W.reachable(W.SPAWN,{x:3.3,z:10.4,range:1.2},{}),true);
+  assert.equal(W.reachable(W.SPAWN,item('nightline-board'),{}),true);
+  assert.equal(W.reachable(W.SPAWN,item('diner-note'),{}),true);
+  assert.equal(W.reachable(W.SPAWN,item('club-crt'),{}),false,'Channel 13 stays shut');
+  const gap=[2.2,7.7,4.4,8.3];
+  for(const b of DRESSING_BOXES){const box=b.box;assert.equal(box[0]<gap[2]&&box[2]>gap[0]&&box[1]<gap[3]&&box[3]>gap[1],false,b.id+' overlaps the night line door');}
+});
 test('every solid KayKit piece has a collider and stays out of the doors',()=>{
   const solids=DRESSING.filter(d=>d.solid),ids=solids.map(d=>d.id).sort();
   assert.deepEqual(DRESSING_BOXES.map(b=>b.id).sort(),ids);

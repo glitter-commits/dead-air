@@ -114,7 +114,7 @@ export function sanitise(raw){
   f.archiveOpen=f.clubResponded;if(!f.clubResponded){f.clubEncounterDone=false;f.routeChosen=false;delete g.encounters.club;}if(!f.routeChosen){f.tape=false;delete g.encounters.archive;}if(!f.tape){f.ended=false;}if(!f.ended){g.ending=null;if(g.stage==='ending')g.stage='world';}else if(!g.ending){f.ended=false;g.stage='world';}
   f.hiddenOpen=g.encounters.club==='enc.club.hidden_viewing_room';
   if(f.signedIn&&!g.encounters.lobby)chooseSlot(g,'lobby');if(f.clubResponded&&!g.encounters.club)chooseSlot(g,'club');if(f.routeChosen&&!g.encounters.archive)chooseSlot(g,'archive');
-  const p=raw.player;if(isObj(p)&&[p.x,p.z,p.yaw].every(Number.isFinite)&&canStand(p.x,p.z,f)&&roomAt(p.x,p.z)){const room=roomAt(p.x,p.z),ok=room==='lobby'||(f.clubOpen&&(room==='corridor'||room==='stage'))||(room==='hidden'&&f.hiddenOpen)||(room==='archive'&&f.archiveOpen);if(ok)g.player={x:p.x,z:p.z,yaw:p.yaw,pitch:num(p.pitch,0,-1.2,1.2)};}
+  const p=raw.player;if(isObj(p)&&[p.x,p.z,p.yaw].every(Number.isFinite)&&canStand(p.x,p.z,f)&&roomAt(p.x,p.z)){const room=roomAt(p.x,p.z),open=room==='lobby'||room==='vestibule'||room==='nightline'||room==='diner',ok=open||(f.clubOpen&&(room==='corridor'||room==='stage'))||(room==='hidden'&&f.hiddenOpen)||(room==='archive'&&f.archiveOpen);if(ok)g.player={x:p.x,z:p.z,yaw:p.yaw,pitch:num(p.pitch,0,-1.2,1.2)};}
   return g;}
 export function serialise(s){return JSON.stringify(s);}
 export function saveGame(s,store){try{store.setItem(SAVE_KEY,serialise(s));return true;}catch{return false;}}
