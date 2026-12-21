@@ -48,8 +48,10 @@ export const BEDROOM={x:0,z:-20,scale:.55,floorY:3.1};
 export const CRT_PILE={x:-11,z:-19.5,scale:.17};
 // Furniture and set colliders are appended at build time from the GLB bounds (see scripts/bake-colliders.mjs).
 import {BAKED} from './colliders.gen.js';
+import {DRESSING_BOXES} from './dressing.gen.js';
 export const PROPS=[
   ...BAKED,
+  ...DRESSING_BOXES,
   // Bubble Reef tank against the west wall, with its cabinet.
   {id:'reef-tank',box:[-8,.6,-6.9,3.6]},
   // Lobby centre plinth with the KidStatic World sign.
@@ -64,8 +66,7 @@ export const PROPS=[
   {id:'club-crt',box:[-4.6,-16.6,-3.8,-15.8]},
   // Archive: the television pile and the exit console.
   {id:'pile',box:[-12.8,-21.4,-9.2,-17.9]},
-  {id:'shelf',box:[-12,-15.9,-10,-15.5]},
-  // Hidden room: one chair, one small set.
+  // Hidden room: the small screen. The chair collider comes from dressing.gen.js.
   {id:'hidden-crt',box:[-5.9,-10.6,-5.2,-9.8]}
 ];
 // Things the player can use. `range` is the reach in metres; `need`/`until` gate visibility on state flags.

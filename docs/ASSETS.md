@@ -3,7 +3,8 @@
 All eleven models come from Ruby's `Dead-Air-Assets.zip`. Author, title, licence and URL below were read
 from the metadata embedded in each GLB (`asset.extras`). **Nobody has checked these against the source
 pages.** Confirm each licence on its Sketchfab page before any public release. The original files are not
-modified and are not included in this repository or the ZIP; only the three optimised derivatives are.
+modified and are not included in this repository or the ZIP; only the optimised derivatives are.
+KayKit dressing is a separate CC0 file, described below.
 
 ## Used in v0.3 (optimised copies in `assets/optimized/`)
 
@@ -19,6 +20,19 @@ https://sketchfab.com/3d-models/technical-difficulties-a1ece2af96c8488e960aab1bb
 
 CC-BY-4.0 requires credit. A credits screen is not in the game yet (backlog item). Until it is, this file is
 the attribution record.
+
+## KayKit dressing (CC0), used in the walkable chapter
+
+`dressing.glb` (0.26 MB, 12,025 triangles, 3 WebP textures) is built by `npm run dressing -- <Furniture Bits pack> <Mixed Bag 2 pack>`. Only the pieces named in `src/core/dressing.js` are packed. The rest of each zip stays out of the repository. Licence files sit beside the model: `assets/optimized/KayKit_Furniture_Bits_1.0_CC0.txt` and `assets/optimized/KayKit_Mixed_Bag_2_CC0.txt`.
+
+| Pack | Author | Licence | Pieces shipped |
+|---|---|---|---|
+| KayKit Furniture Bits 1.0 | Kay Lousberg | CC0-1.0 | couch with pillows, armchair with pillows, wood chair, side chair, low table, medium table, small table, standing lamp, table lamp, rectangle rug, oval rug, large / medium / small / standing picture frames, medium cabinet, small cabinet, decorated medium and small cabinets, small wall shelf, decorated large wall shelf, book set, single book, small cactus |
+| KayKit Mixed Bag 2 | Kay Lousberg | CC0-1.0 | ceiling cobweb, draped cobweb, corner cobweb, broken ornate mirror, one picture frame (`frame_C`), handheld console |
+
+Left out of Mixed Bag 2 on purpose: the other frames (their picture is a yellow "PLACEHOLDER IMAGE / replace this" card), pickle, sled, bear traps, ouija board, book mimic, cat headphones, ghost tote, gamer chairs, guitar case, haunted manor, autumn wreath, bicycle helmet. Those read as jokes or as a different game.
+
+Regenerate with `node scripts/pack-dressing.mjs <furniture-pack-root> <mixed-bag-pack-root>`. That also rewrites `src/core/dressing.gen.js`, the solid-piece colliders.
 
 ## Inspected, not used yet
 

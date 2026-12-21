@@ -5,6 +5,7 @@ import * as W from '../core/world.js';
 import {CELLS} from '../core/colliders.gen.js';
 import {loadModel,bakeMerged,loadStats} from './assets.js';
 import {PETS,REEF} from '../core/content.js';
+import {DRESSING} from '../core/dressing.js';
 const C={teal:0x19d3c5,lime:0xb6f000,orange:0xff8a1f,violet:0x4a2a7a,deep:0x1b1030,pink:0xff7ad9,cream:0xfff3d6,ink:0x120a1f};
 const css=n=>'#'+n.toString(16).padStart(6,'0');
 export function textTexture(lines,{w=512,h=256,bg='#120a1f',fg='#b6f000',font='bold 44px "Trebuchet MS",Verdana,sans-serif',border=null,align='center',pad=24,lineHeight=1.25}={}){
@@ -47,7 +48,6 @@ export async function createWorld(canvas,getState,{onStatus=()=>{}}={}){
   const orb=new THREE.Mesh(new THREE.IcosahedronGeometry(.45,0),new THREE.MeshLambertMaterial({color:C.lime,emissive:0x3a5200,flatShading:true}));orb.position.set(0,1.75,2);deco.add(orb);dynamic.anim.push(t=>{orb.rotation.y=t*.4;orb.position.y=1.75+Math.sin(t*1.3)*.06;});
   const welcome=sign(['KidStatic World','THE LOST LOBBY'],3.2,1,{bg:'#ff8a1f',fg:'#120a1f',border:'#b6f000',font:'bold 58px "Trebuchet MS",Verdana,sans-serif'});welcome.position.set(0,2.9,2);deco.add(welcome);
   const c13=sign(['CHANNEL 13 STUDIOS','backstage · staff and club members'],4.4,.9,{bg:'#3a2466',fg:'#b6f000',border:'#19d3c5',font:'bold 46px "Trebuchet MS",Verdana,sans-serif'});c13.position.set(0,3.5,-5.98);deco.add(c13);
-  for(const [x,z,col] of [[-2.4,4.6,C.pink],[2.6,4.9,C.lime],[-3.2,-1.2,C.teal],[0,3.4,C.violet]]){const bag=new THREE.Mesh(new THREE.SphereGeometry(.5,10,8),new THREE.MeshLambertMaterial({color:col,flatShading:true}));bag.scale.set(1,.55,1);bag.position.set(x,.27,z);deco.add(bag);}
   for(const b of W.BOOTHS){const s=sign([b.label],1.8,.42,{bg:'#120a1f',fg:'#ff8a1f',font:'bold 60px "Trebuchet MS",Verdana,sans-serif'});s.position.set(b.x,2.95,b.z+W.CELL/2+.02);deco.add(s);}
   // Bubble Reef cabinet and tank.
   const reef=new THREE.Group();reef.position.set(-7.45,0,2.1);scene.add(reef);
@@ -70,7 +70,6 @@ export async function createWorld(canvas,getState,{onStatus=()=>{}}={}){
   // ---- hidden room ----
   const hTv=box(.6,.5,.6,0x22222a);hTv.position.set(-5.55,.75,-10.2);scene.add(hTv);const hStand=box(.5,.5,.5,0x15151b);hStand.position.set(-5.55,.25,-10.2);scene.add(hStand);
   const hScreen=sign(['REC ●  CAM 0  −00:04:13'],.5,.38,{w:256,h:192,bg:'#1a0f2e',fg:'#ff7ad9',font:'bold 26px monospace'});hScreen.position.set(-5.24,.76,-10.2);hScreen.rotation.y=Math.PI/2;scene.add(hScreen);
-  const chair=box(.5,.45,.5,0x3a2466);chair.position.set(-4.2,.23,-10.2);scene.add(chair);
   // ---- stage dressing ----
   const stageFloor=box(8.6,.12,7.4,0x3b2a22);stageFloor.position.set(1.25,.0,-20.1);scene.add(stageFloor);
   const rug=new THREE.Mesh(new THREE.PlaneGeometry(5.5,6.3),new THREE.MeshLambertMaterial({color:0x241a2e}));rug.rotation.x=-Math.PI/2;rug.position.set(0,.075,-20.05);scene.add(rug);
@@ -85,7 +84,7 @@ export async function createWorld(canvas,getState,{onStatus=()=>{}}={}){
   const eight=sign(['8'],.5,.45,{w:128,h:128,bg:'#0a1420',fg:'#ffffff',font:'bold 110px "Trebuchet MS",Verdana,sans-serif'});eight.position.set(0,1.25,.36);const eightHolder=new THREE.Group();eightHolder.position.copy(tv.position);eightHolder.rotation.copy(tv.rotation);eightHolder.add(eight);echo.add(eightHolder);echo.visible=false;
   const memo=sign(['STAFF MEMO','sign-off tape is in the archive'],.7,.5,{w:384,h:256,bg:'#fff3d6',fg:'#1b1030',font:'bold 30px "Trebuchet MS",Verdana,sans-serif'});memo.position.set(-6.48,1.5,-16.4);memo.rotation.y=Math.PI/2;scene.add(memo);
   // ---- archive dressing ----
-  const shelf=box(2,1.1,.4,0x1c3a44);shelf.position.set(-11,.55,-15.72);scene.add(shelf);const tape=box(.34,.2,.22,C.orange,{emissive:0x331a00});tape.position.set(-11,1.2,-15.72);scene.add(tape);const tapeLabel=sign(['FINAL'],.8,.25,{bg:'#120a1f',fg:'#ff8a1f',font:'bold 90px "Trebuchet MS",Verdana,sans-serif'});tapeLabel.position.set(-11,1.75,-15.52);tapeLabel.rotation.y=Math.PI;scene.add(tapeLabel);
+  const tape=box(.34,.2,.22,C.orange,{emissive:0x331a00});tape.position.set(-11,1.12,-16.02);scene.add(tape);const tapeLabel=sign(['FINAL'],.52,.16,{bg:'#120a1f',fg:'#ff8a1f',font:'bold 90px "Trebuchet MS",Verdana,sans-serif'});tapeLabel.position.set(-11,1.22,-16.16);tapeLabel.rotation.y=Math.PI;scene.add(tapeLabel);
   const exit=sign(['LOG OUT'],1.8,.6,{bg:'#06231f',fg:'#19d3c5',border:'#b6f000',font:'bold 80px "Trebuchet MS",Verdana,sans-serif'});exit.position.set(-15.48,2.3,-19.5);exit.rotation.y=Math.PI/2;scene.add(exit);const exitDoor=box(.1,2,1.4,0x0b3a36,{emissive:0x04201c});exitDoor.position.set(-15.45,1,-19.5);scene.add(exitDoor);
   const cards=new THREE.Group();for(let i=0;i<9;i++){const cd=box(.22,.14,.01,0xfff3d6,{basic:true});const a=i/9*Math.PI*2;cd.position.set(-11+Math.cos(a)*1.9,.7+((i*37)%10)/8,-19.6+Math.sin(a)*1.9);cd.lookAt(-11+Math.cos(a)*4,cd.position.y,-19.6+Math.sin(a)*4);cards.add(cd);}scene.add(cards);
   const pileGlow=new THREE.PointLight(0xff7ad9,8,9,1.5);pileGlow.position.set(-11,2.6,-19.5);scene.add(pileGlow);zone(pileGlow,'archive');
@@ -108,7 +107,13 @@ export async function createWorld(canvas,getState,{onStatus=()=>{}}={}){
       const moonLight=new THREE.PointLight(0xff8ad8,16,10,1.5);moonLight.position.set(0,2.6,-21.5);scene.add(moonLight);zone(g,'stage');zone(moonLight,'stage');setStatus('moon.glb','ready');}catch(e){console.error(e);placeholder('moon.glb',0,-20.5,3,5);setStatus('moon.glb','failed');}}
   let pileScreens=[];
   async function addPile(){setStatus('crt.glb','loading');try{const m=await loadModel('crt.glb');const g=new THREE.Group();g.add(m);const s=W.CRT_PILE.scale;g.scale.setScalar(s);g.position.set(W.CRT_PILE.x-4.5*s,0,W.CRT_PILE.z+2.8*s);m.traverse(o=>{if(o.isMesh&&o.material.map){const mt=o.material;o.material=new THREE.MeshBasicMaterial({map:mt.map,side:THREE.DoubleSide,transparent:mt.transparent,alphaTest:mt.alphaTest,color:0xffffff});pileScreens.push(o.material);}else if(o.isMesh)o.material.side=THREE.DoubleSide;});scene.add(g);zone(g,'archive');setStatus('crt.glb','ready');}catch(e){console.error(e);placeholder('crt.glb',W.CRT_PILE.x,W.CRT_PILE.z,3,3);setStatus('crt.glb','failed');}}
-  const ready=addRooms();ready.then(()=>addMoon()).then(()=>addPile());
+  const TINT={lobby:0xfff6ee,corridor:0xe6d9cc,hidden:0xd4c6ce,stage:0xe4d6f0,archive:0xd9cfc4};
+  async function addDressing(){setStatus('dressing.glb','loading');try{const src=await loadModel('dressing.glb');
+    for(const p of DRESSING){const node=src.getObjectByName(p.piece);if(!node)throw Error('missing '+p.piece);const g=node.clone(true);g.position.set(p.x,p.y,p.z);g.rotation.y=p.rot;g.scale.setScalar(p.scale);
+      g.traverse(o=>{if(!o.isMesh)return;const m=o.material.clone();m.side=THREE.DoubleSide;m.roughness=1;m.metalness=0;if(/mirror/i.test(m.name||'')){m.metalness=.6;m.roughness=.16;m.color.setHex(0xffffff);}else if(m.color)m.color.setHex(p.piece.startsWith('cobweb')?0x8d867c:TINT[p.room]);o.material=m;});
+      scene.add(g);zone(g,p.room);}
+    setStatus('dressing.glb','ready');}catch(e){console.error(e);placeholder('dressing.glb',-4.7,6.4,2.2,1.6);setStatus('dressing.glb','failed');}}
+  const ready=Promise.all([addRooms(),addMoon(),addPile(),addDressing()]);
   // ---- per-frame ----
   let time=0,bob=0;const tmp=new THREE.Vector3();
   function drawScreen(s,t){const g=scr.getContext('2d');if(!s.flags.crtExamined&&!s.flags.clubOpen){g.fillStyle='#000';g.fillRect(0,0,256,192);}else if(s.flags.clubResponded){g.fillStyle='#0b1c3a';g.fillRect(0,0,256,192);g.fillStyle='#9fd0ff';g.font='bold 20px monospace';g.textAlign='center';g.fillText('END OF TAPE',128,100);}else{const bars=['#fff','#ff0','#0ff','#0f0','#f0f','#f00','#00f'];bars.forEach((c,i)=>{g.fillStyle=c;g.fillRect(i*37,0,37,60);});g.fillStyle='#1b1030';g.fillRect(0,60,256,132);g.fillStyle='#ffd9f2';g.font='bold 15px sans-serif';g.textAlign='center';g.fillText('“Promise you won’t leave',128,100);g.fillText('until the credits.”',128,120);g.fillStyle='#000';const y=140+(Math.floor(t*2)%2)*2;g.fillRect(30,y,196,18);}
@@ -136,7 +141,7 @@ export async function createWorld(canvas,getState,{onStatus=()=>{}}={}){
     // Beacon on the current objective.
     const tgt=view.target;beacon.visible=!!tgt&&!view.cameraRaised;if(tgt){beacon.position.x=tgt.x;beacon.position.z=tgt.z;beacon.material.opacity=set.reduceMotion?.2:.16+.08*Math.sin(time*2.2);}
     // Pet.
-    if(petBuilt!==s.identity.pet)buildPet(s.identity.pet);if(pet.children.length){if(s.petFollowing){const sy=Math.sin(s.player.yaw),cy=Math.cos(s.player.yaw);const fwd=view.cameraRaised?-1:1.2,side=1.25;petTarget.set(s.player.x+sy*fwd+cy*side,1.1,s.player.z-cy*fwd+sy*side);if(f.tape===false&&f.routeChosen&&s.encounters.archive==='enc.archive.pet_escort')petTarget.set(-11,1.5,-15.72);}else if(seat)petTarget.set(-2.4,.6,-15.6);else petTarget.copy(petHome);
+    if(petBuilt!==s.identity.pet)buildPet(s.identity.pet);if(pet.children.length){if(s.petFollowing){const sy=Math.sin(s.player.yaw),cy=Math.cos(s.player.yaw);const fwd=view.cameraRaised?-1:1.2,side=1.25;petTarget.set(s.player.x+sy*fwd+cy*side,1.1,s.player.z-cy*fwd+sy*side);if(f.tape===false&&f.routeChosen&&s.encounters.archive==='enc.archive.pet_escort')petTarget.set(-11,1.42,-16.02);}else if(seat)petTarget.set(-2.4,.6,-15.6);else petTarget.copy(petHome);
       pet.position.lerp(petTarget,Math.min(1,dt*2.2));pet.position.y+=Math.sin(time*2.4)*.004;pet.lookAt(camera.position.x,pet.position.y,camera.position.z);pet.children.forEach(c=>{if(c.userData.wing)c.rotation.y=c.userData.wing*(.5+Math.sin(time*14)*.5);});}
     renderer.render(scene,camera);}
   const tmp2=new THREE.Color();

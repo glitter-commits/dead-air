@@ -1,52 +1,52 @@
 {
-  "date": "2026-12-20T11:36:26.029Z",
+  "date": "2026-12-21T03:09:13.140Z",
   "command": "node tests/smoke.mjs",
   "renderer": "Headless Chromium, software WebGL (SwiftShader), 1280x720",
   "results": [
     {
       "name": "fresh launch: portal renders, no errors, unbuilt tiles are not buttons",
       "ok": true,
-      "ms": 4709
+      "ms": 6620
     },
     {
       "name": "movement: keys move the player, walls stop it, pause freezes it, reload continues",
       "ok": true,
-      "ms": 22863
+      "ms": 20362
     },
     {
       "name": "full playthrough in the browser: warm profile",
       "ok": true,
-      "ms": 88457
+      "ms": 110817
     },
     {
       "name": "full playthrough in the browser: curious profile",
       "ok": true,
-      "ms": 102702
+      "ms": 122328
     },
     {
       "name": "full playthrough in the browser: neutral profile",
       "ok": true,
-      "ms": 80323
+      "ms": 91181
     },
     {
       "name": "the two adaptive paths differ, the neutral route is neutral, all three finish",
       "ok": true,
-      "ms": 0
+      "ms": 1
     },
     {
       "name": "single-file build runs from disk (file://) with embedded assets",
       "ok": true,
-      "ms": 3904
+      "ms": 4557
     },
     {
       "name": "touch layout: on-screen stick moves the player on a phone-sized screen",
       "ok": true,
-      "ms": 5152
+      "ms": 4619
     },
     {
       "name": "legacy v0.2 game still opens from the portal copy",
       "ok": true,
-      "ms": 1806
+      "ms": 4683
     },
     {
       "name": "no console errors, failed requests or external network use",
@@ -55,38 +55,44 @@
     }
   ],
   "perf": {
-    "loadMs": 3337,
+    "loadMs": 2836,
     "assets": {
       "rooms.glb": {
-        "ms": 977,
+        "ms": 2000,
         "bytes": 484148,
         "triangles": 20992,
         "meshes": 342
       },
+      "dressing.glb": {
+        "ms": 2312,
+        "bytes": 271524,
+        "triangles": 12025,
+        "meshes": 32
+      },
       "moon.glb": {
-        "ms": 1065,
+        "ms": 2317,
         "bytes": 1345628,
         "triangles": 97415,
         "meshes": 55
       },
       "crt.glb": {
-        "ms": 843,
+        "ms": 2323,
         "bytes": 1162668,
         "triangles": 70553,
         "meshes": 10
       },
       "draw": {
-        "calls": 128,
-        "triangles": 11181
+        "calls": 127,
+        "triangles": 10947
       }
     },
     "fps": {
-      "fps": 11,
+      "fps": 14,
       "min": 11,
-      "frames": 276,
+      "frames": 96,
       "draw": {
         "calls": 91,
-        "triangles": 1034
+        "triangles": 1334
       }
     }
   },

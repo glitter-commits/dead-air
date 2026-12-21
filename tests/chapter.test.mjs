@@ -6,6 +6,8 @@ import {summarise,neutralSummary,QUIZ} from '../src/core/profile.js';
 import {encounterById} from '../src/core/director.js';
 import {newReef,reefAct,REEF_STEPS} from '../src/core/reef.js';
 import {walkTo,item,fresh,playReef,playChapter} from './helpers.mjs';
+import {DRESSING} from '../src/core/dressing.js';
+import {DRESSING_BOXES} from '../src/core/dressing.gen.js';
 const allOpen={clubOpen:true,hiddenOpen:true,archiveOpen:true};
 test('the spawn is valid and every objective is reachable once its door is open',()=>{
   assert.ok(W.canStand(W.SPAWN.x,W.SPAWN.z));for(const c of Object.values(W.CHECKPOINTS))assert.ok(W.canStand(c.x,c.z,allOpen));
@@ -73,4 +75,12 @@ test('saves: current round-trip, old v0.2 fixture, missing keys, tampered and ma
   assert.equal(evil.identity.nick,'img srcx onerr');assert.equal(evil.identity.pet,'none');assert.equal(evil.flags.tape,false);assert.equal(evil.flags.ended,false);assert.equal(evil.ending,null);assert.deepEqual({x:evil.player.x,z:evil.player.z},{x:W.SPAWN.x,z:W.SPAWN.z});assert.equal(evil.profile.consent,null);assert.deepEqual(evil.profile.quiz,{});assert.deepEqual(evil.profile.evidence,{});assert.deepEqual(evil.clues,['clue.final.tape']);assert.equal(evil.encounters.club,undefined);assert.equal(evil.settings.intensity,2);assert.equal(evil.settings.volume,0);assert.equal(evil.settings.textSize,1.6);
   for(const bad of ['', 'broken json','null','[]','42','{"version":99}','{"version":3,"flags":7}'])assert.ok(G.parseSave(bad)===null||G.parseSave(bad).flags.signedIn===false,bad);
   store.setItem(G.SAVE_KEY,'{oops');assert.equal(G.loadGame(store),null);assert.equal(G.clearSave(store),true);
+});
+test('every solid KayKit piece has a collider and stays out of the doors',()=>{
+  const solids=DRESSING.filter(d=>d.solid),ids=solids.map(d=>d.id).sort();
+  assert.deepEqual(DRESSING_BOXES.map(b=>b.id).sort(),ids);
+  const seen=new Set();
+  for(const d of DRESSING){assert.equal(seen.has(d.id),false,d.id);seen.add(d.id);assert.ok(W.ROOMS[d.room],d.room);}
+  const doors=W.DOORS.map(d=>d.box);
+  for(const b of DRESSING_BOXES){const box=b.box;for(const d of doors)assert.equal(box[0]<d[2]&&box[2]>d[0]&&box[1]<d[3]&&box[3]>d[1],false,b.id);}
 });
