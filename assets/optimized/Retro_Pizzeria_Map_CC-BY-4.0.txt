@@ -1,0 +1,8 @@
+Fnaf movie map
+
+"Fnaf movie map" by photon (that one larry) (https://sketchfab.com/3d-models/fnaf-movie-map-267a92d90fbf42fd87cab10651624b03), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
+
+The file in this folder, retro-pizzeria-map.glb, is an optimised derivative (plain glTF 2.0, WebP textures) used as the staff dining room beside the Night Line in DEAD AIR. It is fan-made geometry. The original model was not modified in place.
+
+Licence: Creative Commons Attribution 4.0 International
+http://creativecommons.org/licenses/by/4.0/

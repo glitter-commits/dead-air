@@ -78,11 +78,11 @@ progress and none should be started alongside this one.
 - Opening the single HTML file on Android through a file manager may block local storage; the game then
   keeps progress in memory for that session only. Hosting `dist/` avoids this.
 - Asset licences are read from file metadata, not confirmed. Two files must not ship (see `docs/ASSETS.md`).
-- No in-game credits screen yet, which CC-BY assets need before public release.
+- Asset credits are on the portal and in the pause menu. Licences were read from the files and the supplied credits; they are still worth confirming on the source pages before a public release.
 
 ## Backlog for v0.4 onward (short)
 
-1. Credits screen with the CC-BY attributions; confirm every licence.
+1. Confirm every licence on its source page before a public release. The credits screen is in.
 2. Measure on a real phone and laptop; tune lights, pixel ratio and the bedroom mesh.
 3. The lobby, corridor, viewing room, Midnight Club edges and archive now use KayKit furniture
    (`dressing.glb`). The shell walls, floors and ceilings are still procedural boxes. A modelled
@@ -90,7 +90,7 @@ progress and none should be started alongside this one.
 4. Second minigame and world: Starbeat in `hypno_disco.glb` (rhythm and observation).
 5. Lunchbox Live (Snack Break) and Glitter Grove (Wish Garden, using the farm) as 3D versions of the
    original echo sets, bringing the digits 9 and 7 and the archive code back in 3D.
-6. Night Line transit and Uplink City as later chapters (metro, cybercity, rooftop models).
+6. Uplink City as a later chapter (cybercity, rooftop). Night Line is now a walkable wing of The Last Login, not its own chapter.
 7. More encounters per slot so cooldown and exclusivity start to matter; a slot inside Bubble Reef.
 8. Pet reactions that remember earlier choices across chapters.
 9. Music and richer sound, still generated or free.

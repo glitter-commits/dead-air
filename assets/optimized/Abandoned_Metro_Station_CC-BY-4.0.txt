@@ -1,0 +1,8 @@
+Abandoned Metro Station - Backrooms Subway
+
+"Abandoned Metro Station - Backrooms Subway" by PropShop™ (https://sketchfab.com/3d-models/abandoned-metro-station-backrooms-subway-e2967505d53e4fd8b6c8c4b2dd8a0dc3), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
+
+The file in this folder, abandoned-metro-station.glb, is an optimised derivative (plain glTF 2.0, WebP textures) used as the Night Line platform in DEAD AIR. The original model was not modified in place.
+
+Licence: Creative Commons Attribution 4.0 International
+http://creativecommons.org/licenses/by/4.0/

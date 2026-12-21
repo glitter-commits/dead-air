@@ -26,22 +26,29 @@ export async function createWorld(canvas,getState,{onStatus=()=>{}}={}){
   const hemi=new THREE.HemisphereLight(0xfff2e0,0x3a2466,1.5);scene.add(hemi);
   const dynamic={doors:{},lights:[],anim:[],enc:{},status:{},zones:[]};
   // Only the current room and its neighbours are lit and drawn. Keeps phones comfortable.
-  const NEAR={lobby:['lobby','corridor'],corridor:['lobby','corridor','stage','hidden'],hidden:['hidden','corridor'],stage:['stage','corridor','archive'],archive:['archive','stage']};const zone=(obj,room)=>{dynamic.zones.push({obj,room});return obj;};
+  const NEAR={lobby:['lobby','corridor','vestibule'],corridor:['lobby','corridor','stage','hidden'],hidden:['hidden','corridor'],stage:['stage','corridor','archive'],archive:['archive','stage'],vestibule:['vestibule','lobby','nightline','diner'],nightline:['nightline','vestibule'],diner:['diner','vestibule']};const zone=(obj,room)=>{dynamic.zones.push({obj,room});return obj;};
   // ---- shell: floors, ceilings, walls ----
-  for(const r of Object.values(W.ROOMS)){const [x0,z0,x1,z1]=r.rect,st=ROOM_STYLE[r.id],w=x1-x0,d=z1-z0,ft=floorTexture(st.floor[0],st.floor[1]);ft.repeat.set(w/4,d/4);
+  for(const r of Object.values(W.ROOMS)){const [x0,z0,x1,z1]=r.rect,w=x1-x0,d=z1-z0;
+    if(r.shell===false){const floor=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshLambertMaterial({color:r.id==='diner'?0x24160f:0x16080c}));floor.rotation.x=-Math.PI/2;floor.position.set((x0+x1)/2,-.05,(z0+z1)/2);scene.add(floor);zone(floor,r.id);continue;}
+    const st=ROOM_STYLE[r.id],ft=floorTexture(st.floor[0],st.floor[1]);ft.repeat.set(w/4,d/4);
     const floor=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshLambertMaterial({map:ft}));floor.rotation.x=-Math.PI/2;floor.position.set((x0+x1)/2,0,(z0+z1)/2);scene.add(floor);
     const ceil=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshLambertMaterial({color:st.ceil}));ceil.rotation.x=Math.PI/2;ceil.position.set((x0+x1)/2,r.height,(z0+z1)/2);scene.add(ceil);
     // Fluorescent tubes: emissive bars plus one point light per room section.
     const nx=Math.max(1,Math.round(w/7)),nz=Math.max(1,Math.round(d/7));for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const px=x0+w*(i+.5)/nx,pz=z0+d*(j+.5)/nz,tube=box(1.6,.06,.16,0xffffff,{basic:true});tube.material.color.set(st.light);tube.position.set(px,r.height-.05,pz);scene.add(tube);const pl=new THREE.PointLight(st.light,r.id==='lobby'?14:9,13,1.6);pl.position.set(px,r.height-.5,pz);scene.add(pl);zone(pl,r.id);dynamic.lights.push({light:pl,tube,room:r.id,base:pl.intensity,phase:(i*7+j*3)%5});}}
-  W.WALLS.forEach((b,i)=>{const room=W.ROOMS[W.WALL_ROOMS[i]],st=ROOM_STYLE[room.id],w=b[2]-b[0],d=b[3]-b[1],m=box(w,room.height,d,st.wall);m.position.set((b[0]+b[2])/2,room.height/2,(b[1]+b[3])/2);scene.add(m);
+  W.WALLS.forEach((b,i)=>{const room=W.ROOMS[W.WALL_ROOMS[i]];if(room.shell===false)return;const st=ROOM_STYLE[room.id],w=b[2]-b[0],d=b[3]-b[1],m=box(w,room.height,d,st.wall);m.position.set((b[0]+b[2])/2,room.height/2,(b[1]+b[3])/2);scene.add(m);
     const trim=box(w+.02,.14,d+.02,st.trim,{basic:true});trim.position.set(m.position.x,.95,m.position.z);scene.add(trim);});
   // ---- doors ----
   for(const d of W.DOORS){const w=d.box[2]-d.box[0],dp=d.box[3]-d.box[1],cx=(d.box[0]+d.box[2])/2,cz=(d.box[1]+d.box[3])/2,along=w>dp,g=new THREE.Group();g.position.set(cx,0,cz);
-    const panel=box(along?w:.12,2.5,along?.12:dp,d.id==='door-hidden'?0x2a2a36:d.id==='door-archive'?0x12333c:0x5a2ea6);panel.position.y=1.25;g.add(panel);
+    const panel=box(along?w:.12,2.5,along?.12:dp,d.id==='door-hidden'?0x2a2a36:d.id==='door-archive'?0x12333c:d.id==='door-nightline'?0x3a1016:d.id==='door-diner'?0x3a2416:0x5a2ea6);panel.position.y=1.25;g.add(panel);
     const face=sign(d.id==='door-hidden'?['404','THIS PAGE HAS MOVED']:[d.label],along?w*.9:dp*.9,d.id==='door-hidden'?1.3:.5,{bg:d.id==='door-hidden'?'#e9e6f5':'#120a1f',fg:d.id==='door-hidden'?'#3a2466':'#b6f000',font:'bold 54px "Trebuchet MS",Verdana,sans-serif'});
     const off=.08;if(along){face.position.set(0,1.6,d.from==='lobby'||d.from==='corridor'?off:-off);if(!(d.from==='lobby'||d.from==='corridor'))face.rotation.y=Math.PI;}else{face.position.set(off,1.6,0);face.rotation.y=Math.PI/2;}panel.add(face);face.position.y-=1.25;
     const header=box(along?w+.3:.4,.7,along?.4:dp+.3,0x120a1f);header.position.y=2.85;g.add(header);
     scene.add(g);dynamic.doors[d.id]={panel,open:0,def:d};}
+  const nlSign=sign(['NIGHT LINE','last train 2009'],2.4,.72,{bg:'#2a0a10',fg:'#ff6a5a',border:'#ff8a1f',font:'bold 46px "Trebuchet MS",Verdana,sans-serif'});nlSign.position.set(3.3,2.55,7.9);scene.add(nlSign);
+  const dinerSign=sign(['DINING ROOM'],1.8,.48,{bg:'#2a140c',fg:'#ffd7a8',border:'#ff8a1f',font:'bold 44px "Trebuchet MS",Verdana,sans-serif'});dinerSign.position.set(11.42,2.15,12.2);dinerSign.rotation.y=Math.PI/2;scene.add(dinerSign);
+  const nlLamp=new THREE.PointLight(0xff3344,8,12,1.7);nlLamp.position.set(3.3,2.6,11.4);scene.add(nlLamp);zone(nlLamp,'vestibule');
+  const dinerLamp=new THREE.PointLight(0xffb060,12,18,1.6);dinerLamp.position.set(20,3.1,18);scene.add(dinerLamp);zone(dinerLamp,'diner');
+  const dinerLamp2=new THREE.PointLight(0xff8a3a,8,14,1.6);dinerLamp2.position.set(26,2.8,24);scene.add(dinerLamp2);zone(dinerLamp2,'diner');
   // ---- lobby dressing (original, procedural) ----
   const deco=new THREE.Group();scene.add(deco);
   const plinth=new THREE.Mesh(new THREE.CylinderGeometry(.7,.85,1,8),new THREE.MeshLambertMaterial({color:C.orange}));plinth.position.set(0,.5,2);deco.add(plinth);
@@ -113,7 +120,17 @@ export async function createWorld(canvas,getState,{onStatus=()=>{}}={}){
       g.traverse(o=>{if(!o.isMesh)return;const m=o.material.clone();m.side=THREE.DoubleSide;m.roughness=1;m.metalness=0;if(/mirror/i.test(m.name||'')){m.metalness=.6;m.roughness=.16;m.color.setHex(0xffffff);}else if(m.color)m.color.setHex(p.piece.startsWith('cobweb')?0x8d867c:TINT[p.room]);o.material=m;});
       scene.add(g);zone(g,p.room);}
     setStatus('dressing.glb','ready');}catch(e){console.error(e);placeholder('dressing.glb',-4.7,6.4,2.2,1.6);setStatus('dressing.glb','failed');}}
-  const ready=Promise.all([addRooms(),addMoon(),addPile(),addDressing()]);
+  // Baked and authored textures are shown unlit, so the station’s red bake is not multiplied by the room lights.
+  // Developer probes and the measurement volume in the dining-room file are left out.
+  const PANE={freddy_stainedglass_bonnie:0x6aa0d8,freddy_stainedglass_chica:0xf0d060,freddy_stainedglass_foxy:0xd85a3a,freddy_stainedglass_freddy:0xc48a4a};
+  const DROP=new Set(['DEV_MEASUREGENERIC01B','dev_envcubemap','env_cubemap_model']);
+  function present(root){const gone=[];root.traverse(o=>{if(o.isMesh&&!Array.isArray(o.material)&&DROP.has(o.material?.name))gone.push(o);});for(const o of gone)o.removeFromParent();const cache=new Map();
+    root.traverse(o=>{if(!o.isMesh||!o.material||Array.isArray(o.material))return;const src=o.material;if(cache.has(src.uuid)){o.material=cache.get(src.uuid);return;}
+      const tint=PANE[src.name],map=src.map||null,glass=tint!=null||!!src.transparent||(src.opacity??1)<.99;
+      const m=new THREE.MeshBasicMaterial({map,color:tint??(map?0xffffff:(src.color?.getHex?.()??0xffffff)),side:THREE.DoubleSide,transparent:glass,opacity:tint!=null?0.62:(src.opacity??1),alphaTest:src.alphaTest||0,depthWrite:!glass});
+      m.fog=false;m.name=src.name||'';cache.set(src.uuid,m);o.material=m;});}
+  async function addEnv(spec){setStatus(spec.file,'loading');try{const src=await loadModel(spec.file);present(src);const g=bakeMerged(src);g.rotation.y=spec.rot;g.scale.setScalar(spec.scale);g.position.set(spec.x,spec.y,spec.z);scene.add(g);zone(g,spec.zone);setStatus(spec.file,'ready');}catch(e){console.error(e);placeholder(spec.file,spec.zone==='diner'?20:3.3,spec.zone==='diner'?18:12,4,4);setStatus(spec.file,'failed');}}
+  const ready=Promise.all([addRooms(),addMoon(),addPile(),addDressing(),addEnv(W.ENV_SETS.nightline),addEnv(W.ENV_SETS.diner)]);
   // ---- per-frame ----
   let time=0,bob=0;const tmp=new THREE.Vector3();
   function drawScreen(s,t){const g=scr.getContext('2d');if(!s.flags.crtExamined&&!s.flags.clubOpen){g.fillStyle='#000';g.fillRect(0,0,256,192);}else if(s.flags.clubResponded){g.fillStyle='#0b1c3a';g.fillRect(0,0,256,192);g.fillStyle='#9fd0ff';g.font='bold 20px monospace';g.textAlign='center';g.fillText('END OF TAPE',128,100);}else{const bars=['#fff','#ff0','#0ff','#0f0','#f0f','#f00','#00f'];bars.forEach((c,i)=>{g.fillStyle=c;g.fillRect(i*37,0,37,60);});g.fillStyle='#1b1030';g.fillRect(0,60,256,132);g.fillStyle='#ffd9f2';g.font='bold 15px sans-serif';g.textAlign='center';g.fillText('“Promise you won’t leave',128,100);g.fillText('until the credits.”',128,120);g.fillStyle='#000';const y=140+(Math.floor(t*2)%2)*2;g.fillRect(30,y,196,18);}

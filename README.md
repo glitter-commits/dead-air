@@ -13,7 +13,7 @@ Nothing has been deployed or published.
 
 ## Play it
 
-- **Simplest:** open `dist/Dead_Air_v0.3.html` in a modern browser. It is one 5.6 MB file with everything
+- **Simplest:** open `dist/Dead_Air_v0.3.html` in a modern browser. It is one 14 MB file with everything
   inside and runs straight from disk. Keep `dist/legacy/` beside it if you want the Classic tile to work.
 - **Static hosting / local server:** `npm run serve`, then open http://127.0.0.1:8080/. The `dist/` folder
   can be put on any static host as it is.
@@ -28,7 +28,7 @@ Needs Node.js 20 or later. All dependencies are free and open source.
 
 ```sh
 npm install            # three, esbuild, gltf-transform, meshoptimizer, sharp (dev tooling only)
-npm test               # 25 unit tests: profile, director, chapter rules, saves, minigame, dressing colliders
+npm test               # 26 unit tests: profile, director, chapter rules, saves, minigame, dressing colliders, night line
 npm run test:legacy    # the original 10 v0.2 tests, unchanged
 npm run build          # writes dist/ and dist/Dead_Air_v0.3.html
 npm run smoke          # real browser playtest of dist/ (needs: npm i -D playwright && npx playwright install chromium)
@@ -116,6 +116,6 @@ The heaviest view is the Midnight Club set (about 97k triangles). Rooms that are
 
 - The lobby shell, corridor, hidden room and archive walls are simple procedural boxes, not modelled sets. Furniture in those rooms is from the CC0 KayKit packs (`dressing.glb`); see `docs/ASSETS.md`.
 - The television in the Midnight Club, the sleeping bags and all pets are procedural shapes.
-- Five portal tiles are marked "Not built yet" and are not clickable.
-- There is no chase, no credits screen and no music. Sound is a few synthesised cues.
+- Four portal tiles are marked "Not built yet" and are not clickable. Night Line is a door in the Lost Lobby, not a separate chapter.
+- There is no chase and no music. Sound is a few synthesised cues. Asset credits are on the portal and in the pause menu.
 - The encounter registry's cooldown and exclusivity fields are stored but not exercised by one chapter.
