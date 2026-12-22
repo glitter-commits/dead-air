@@ -93,7 +93,7 @@ progress and none should be started alongside this one.
 6. Uplink City as a later chapter (cybercity, rooftop). Night Line is now a walkable wing of The Last Login, not its own chapter.
 7. More encounters per slot so cooldown and exclusivity start to matter; a slot inside Bubble Reef.
 8. Pet reactions that remember earlier choices across chapters.
-9. Music and richer sound, still generated or free.
+9. Music and richer sound, still generated or free. v0.3.4 added a procedural adaptive soundscape; a composed score is still open.
 10. Safari and Firefox passes; gamepad support.
 
 ## If you have very little time

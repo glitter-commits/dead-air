@@ -1,32 +1,32 @@
 {
-  "date": "2026-12-21T03:09:13.140Z",
+  "date": "2026-12-22T03:25:55.271Z",
   "command": "node tests/smoke.mjs",
   "renderer": "Headless Chromium, software WebGL (SwiftShader), 1280x720",
   "results": [
     {
       "name": "fresh launch: portal renders, no errors, unbuilt tiles are not buttons",
       "ok": true,
-      "ms": 6620
+      "ms": 6514
     },
     {
       "name": "movement: keys move the player, walls stop it, pause freezes it, reload continues",
       "ok": true,
-      "ms": 20362
+      "ms": 23180
     },
     {
       "name": "full playthrough in the browser: warm profile",
       "ok": true,
-      "ms": 110817
+      "ms": 151222
     },
     {
       "name": "full playthrough in the browser: curious profile",
       "ok": true,
-      "ms": 122328
+      "ms": 176181
     },
     {
       "name": "full playthrough in the browser: neutral profile",
       "ok": true,
-      "ms": 91181
+      "ms": 119227
     },
     {
       "name": "the two adaptive paths differ, the neutral route is neutral, all three finish",
@@ -36,17 +36,17 @@
     {
       "name": "single-file build runs from disk (file://) with embedded assets",
       "ok": true,
-      "ms": 4557
+      "ms": 6554
     },
     {
       "name": "touch layout: on-screen stick moves the player on a phone-sized screen",
       "ok": true,
-      "ms": 4619
+      "ms": 6531
     },
     {
       "name": "legacy v0.2 game still opens from the portal copy",
       "ok": true,
-      "ms": 4683
+      "ms": 4910
     },
     {
       "name": "no console errors, failed requests or external network use",
@@ -55,44 +55,56 @@
     }
   ],
   "perf": {
-    "loadMs": 2836,
+    "loadMs": 4109,
     "assets": {
       "rooms.glb": {
-        "ms": 2000,
+        "ms": 2324,
         "bytes": 484148,
         "triangles": 20992,
         "meshes": 342
       },
       "dressing.glb": {
-        "ms": 2312,
+        "ms": 2355,
         "bytes": 271524,
         "triangles": 12025,
         "meshes": 32
       },
       "moon.glb": {
-        "ms": 2317,
+        "ms": 3553,
         "bytes": 1345628,
         "triangles": 97415,
         "meshes": 55
       },
       "crt.glb": {
-        "ms": 2323,
+        "ms": 3568,
         "bytes": 1162668,
         "triangles": 70553,
         "meshes": 10
       },
+      "retro-pizzeria-map.glb": {
+        "ms": 3620,
+        "bytes": 2416280,
+        "triangles": 8675,
+        "meshes": 112
+      },
+      "abandoned-metro-station.glb": {
+        "ms": 3642,
+        "bytes": 3940072,
+        "triangles": 43583,
+        "meshes": 131
+      },
       "draw": {
-        "calls": 127,
-        "triangles": 10947
+        "calls": 131,
+        "triangles": 11063
       }
     },
     "fps": {
-      "fps": 14,
+      "fps": 12,
       "min": 11,
-      "frames": 96,
+      "frames": 51,
       "draw": {
-        "calls": 91,
-        "triangles": 1334
+        "calls": 93,
+        "triangles": 1390
       }
     }
   },

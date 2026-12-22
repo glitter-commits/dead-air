@@ -92,6 +92,7 @@ The heaviest view is the Midnight Club set (about 97k triangles). Rooms that are
 | `src/core/director.js` | Encounter registry and deterministic selection. |
 | `src/core/state.js` | Game state, quest rules, objectives, save, validation, migration. |
 | `src/core/world.js` | Room layout, doors, colliders, interactables, movement. |
+| `src/core/atmosphere.js` | Profile-driven fog, flashlight colour, dread and soundscape mix. Pure functions. |
 | `src/core/reef.js` | Bubble Reef rules. |
 | `src/core/content.js` | Every authored line of text. |
 | `src/game/scene.js`, `assets.js` | three.js world and GLB loading. No rules. |
@@ -117,5 +118,5 @@ The heaviest view is the Midnight Club set (about 97k triangles). Rooms that are
 - The lobby shell, corridor, hidden room and archive walls are simple procedural boxes, not modelled sets. Furniture in those rooms is from the CC0 KayKit packs (`dressing.glb`); see `docs/ASSETS.md`.
 - The television in the Midnight Club, the sleeping bags and all pets are procedural shapes.
 - Four portal tiles are marked "Not built yet" and are not clickable. Night Line is a door in the Lost Lobby, not a separate chapter.
-- There is no chase and no music. Sound is a few synthesised cues. Asset credits are on the portal and in the pause menu.
+- A short Signal Breach can frost the Channel 13 corridor after Bubble Reef; STABILISE settles it, and Gentle intensity skips it. Sound is a procedural treehouse / static soundscape plus captioned cues. Asset credits are on the portal and in the pause menu.
 - The encounter registry's cooldown and exclusivity fields are stored but not exercised by one chapter.

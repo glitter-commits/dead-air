@@ -1,5 +1,16 @@
 # Change log
 
+## v0.3.4 (2026-12-22): treehouse warmth and shattered-channel dread
+
+The Last Login now plays as a late-90s kids’ online treehouse that ices over as the chapter goes on.
+
+- The KidStatic portal uses wood-plank framing, orange splat / slime-green / teal accents, chunky buttons, online buddies, treehouse rooms and a pet-care card. After the lobby anomaly the same chrome glitches.
+- 3D rooms carry a camera flashlight that sways with walking, warms or cools with the profile, and flickers near echoes and anomalies.
+- The optional profile (`warm`, `curious`, `neutral`, plus the original axes) tints fog, walls, HUD, lobby signage and pet motion: nostalgic amber, frost-blue static, or dead-channel violet.
+- After Bubble Reef, entering the Channel 13 corridor can trigger a brief Signal Breach. Hold or tap STABILISE to settle the picture. Gentle intensity skips the beat; No sudden events lengthens it. The beat never opens a door or writes profile evidence.
+- Procedural Web Audio replaces the old placeholder hum: CRT and a detuned treehouse music box in safe moments, crossfading into sub-bass, icy wind-static and radio crackle as dread rises. Mute still works. Every cue and atmosphere band is captioned.
+- Save key remains `dead-air-last-login-v3`. `legacy/v0.2/` is untouched.
+
 ## v0.3.3 (2026-12-21): Night Line and the staff dining room
 
 Two optimised environments already on this branch are now walkable, off the south of the Lost Lobby. They do not open Channel 13, the archive, or any ending.
