@@ -6,6 +6,7 @@ import {CELLS} from '../core/colliders.gen.js';
 import {loadModel,bakeMerged,loadStats} from './assets.js';
 import {PETS,REEF} from '../core/content.js';
 import {DRESSING} from '../core/dressing.js';
+import {readAtmosphere} from '../core/atmosphere.js';
 const C={teal:0x19d3c5,lime:0xb6f000,orange:0xff8a1f,violet:0x4a2a7a,deep:0x1b1030,pink:0xff7ad9,cream:0xfff3d6,ink:0x120a1f};
 const css=n=>'#'+n.toString(16).padStart(6,'0');
 export function textTexture(lines,{w=512,h=256,bg='#120a1f',fg='#b6f000',font='bold 44px "Trebuchet MS",Verdana,sans-serif',border=null,align='center',pad=24,lineHeight=1.25}={}){
@@ -22,21 +23,25 @@ const ROOM_STYLE={lobby:{wall:0xff9a3c,trim:C.teal,floor:['#19d3c5','#12b3a7'],c
 export async function createWorld(canvas,getState,{onStatus=()=>{}}={}){
   const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;
   const scene=new THREE.Scene();scene.background=new THREE.Color(0x0c0716);scene.fog=new THREE.Fog(0x1b1030,14,46);
-  const camera=new THREE.PerspectiveCamera(72,1,.08,90);camera.rotation.order='YXZ';
-  const hemi=new THREE.HemisphereLight(0xfff2e0,0x3a2466,1.5);scene.add(hemi);
-  const dynamic={doors:{},lights:[],anim:[],enc:{},status:{},zones:[]};
+  const camera=new THREE.PerspectiveCamera(72,1,.08,90);camera.rotation.order='YXZ';scene.add(camera);
+  const hemi=new THREE.HemisphereLight(0xfff2e0,0x3a2466,.7);scene.add(hemi);
+  const flash=new THREE.SpotLight(0xffe0b0,22,20,Math.PI/6.2,.38,1.25);flash.position.set(.14,-.1,.08);camera.add(flash);flash.target.position.set(0,-.04,-1);camera.add(flash.target);
+  const fill=new THREE.PointLight(0xffe6c8,.7,4.6,1.8);fill.position.set(0,.1,.2);camera.add(fill);
+  const beamCone=new THREE.Mesh(new THREE.ConeGeometry(2.15,10.4,28,1,true),new THREE.MeshBasicMaterial({color:0xffe0b0,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+  beamCone.rotation.x=-Math.PI/2;beamCone.position.set(.08,-.06,-4.5);camera.add(beamCone);
+  const dynamic={doors:{},lights:[],anim:[],enc:{},status:{},zones:[],walls:[],floors:[],signs:[]};
   // Only the current room and its neighbours are lit and drawn. Keeps phones comfortable.
   const NEAR={lobby:['lobby','corridor','vestibule'],corridor:['lobby','corridor','stage','hidden'],hidden:['hidden','corridor'],stage:['stage','corridor','archive'],archive:['archive','stage'],vestibule:['vestibule','lobby','nightline','diner'],nightline:['nightline','vestibule'],diner:['diner','vestibule']};const zone=(obj,room)=>{dynamic.zones.push({obj,room});return obj;};
   // ---- shell: floors, ceilings, walls ----
   for(const r of Object.values(W.ROOMS)){const [x0,z0,x1,z1]=r.rect,w=x1-x0,d=z1-z0;
     if(r.shell===false){const floor=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshLambertMaterial({color:r.id==='diner'?0x24160f:0x16080c}));floor.rotation.x=-Math.PI/2;floor.position.set((x0+x1)/2,-.05,(z0+z1)/2);scene.add(floor);zone(floor,r.id);continue;}
     const st=ROOM_STYLE[r.id],ft=floorTexture(st.floor[0],st.floor[1]);ft.repeat.set(w/4,d/4);
-    const floor=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshLambertMaterial({map:ft}));floor.rotation.x=-Math.PI/2;floor.position.set((x0+x1)/2,0,(z0+z1)/2);scene.add(floor);
+    const floor=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshLambertMaterial({map:ft}));floor.rotation.x=-Math.PI/2;floor.position.set((x0+x1)/2,0,(z0+z1)/2);scene.add(floor);dynamic.floors.push({mesh:floor,room:r.id});
     const ceil=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshLambertMaterial({color:st.ceil}));ceil.rotation.x=Math.PI/2;ceil.position.set((x0+x1)/2,r.height,(z0+z1)/2);scene.add(ceil);
     // Fluorescent tubes: emissive bars plus one point light per room section.
-    const nx=Math.max(1,Math.round(w/7)),nz=Math.max(1,Math.round(d/7));for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const px=x0+w*(i+.5)/nx,pz=z0+d*(j+.5)/nz,tube=box(1.6,.06,.16,0xffffff,{basic:true});tube.material.color.set(st.light);tube.position.set(px,r.height-.05,pz);scene.add(tube);const pl=new THREE.PointLight(st.light,r.id==='lobby'?14:9,13,1.6);pl.position.set(px,r.height-.5,pz);scene.add(pl);zone(pl,r.id);dynamic.lights.push({light:pl,tube,room:r.id,base:pl.intensity,phase:(i*7+j*3)%5});}}
+    const nx=Math.max(1,Math.round(w/7)),nz=Math.max(1,Math.round(d/7));for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const px=x0+w*(i+.5)/nx,pz=z0+d*(j+.5)/nz,tube=box(1.6,.06,.16,0xffffff,{basic:true});tube.material.color.set(st.light);tube.position.set(px,r.height-.05,pz);scene.add(tube);const pl=new THREE.PointLight(st.light,r.id==='lobby'?5.2:2.4,12,1.7);pl.position.set(px,r.height-.5,pz);scene.add(pl);zone(pl,r.id);dynamic.lights.push({light:pl,tube,room:r.id,base:pl.intensity,phase:(i*7+j*3)%5});}}
   W.WALLS.forEach((b,i)=>{const room=W.ROOMS[W.WALL_ROOMS[i]];if(room.shell===false)return;const st=ROOM_STYLE[room.id],w=b[2]-b[0],d=b[3]-b[1],m=box(w,room.height,d,st.wall);m.position.set((b[0]+b[2])/2,room.height/2,(b[1]+b[3])/2);scene.add(m);
-    const trim=box(w+.02,.14,d+.02,st.trim,{basic:true});trim.position.set(m.position.x,.95,m.position.z);scene.add(trim);});
+    const trim=box(w+.02,.14,d+.02,st.trim,{basic:true});trim.position.set(m.position.x,.95,m.position.z);scene.add(trim);dynamic.walls.push({mesh:m,trim,room:room.id,baseWall:st.wall,baseTrim:st.trim});});
   // ---- doors ----
   for(const d of W.DOORS){const w=d.box[2]-d.box[0],dp=d.box[3]-d.box[1],cx=(d.box[0]+d.box[2])/2,cz=(d.box[1]+d.box[3])/2,along=w>dp,g=new THREE.Group();g.position.set(cx,0,cz);
     const panel=box(along?w:.12,2.5,along?.12:dp,d.id==='door-hidden'?0x2a2a36:d.id==='door-archive'?0x12333c:d.id==='door-nightline'?0x3a1016:d.id==='door-diner'?0x3a2416:0x5a2ea6);panel.position.y=1.25;g.add(panel);
@@ -54,6 +59,8 @@ export async function createWorld(canvas,getState,{onStatus=()=>{}}={}){
   const plinth=new THREE.Mesh(new THREE.CylinderGeometry(.7,.85,1,8),new THREE.MeshLambertMaterial({color:C.orange}));plinth.position.set(0,.5,2);deco.add(plinth);
   const orb=new THREE.Mesh(new THREE.IcosahedronGeometry(.45,0),new THREE.MeshLambertMaterial({color:C.lime,emissive:0x3a5200,flatShading:true}));orb.position.set(0,1.75,2);deco.add(orb);dynamic.anim.push(t=>{orb.rotation.y=t*.4;orb.position.y=1.75+Math.sin(t*1.3)*.06;});
   const welcome=sign(['KidStatic World','THE LOST LOBBY'],3.2,1,{bg:'#ff8a1f',fg:'#120a1f',border:'#b6f000',font:'bold 58px "Trebuchet MS",Verdana,sans-serif'});welcome.position.set(0,2.9,2);deco.add(welcome);
+  const moodSign=sign(['KIDSTATIC WORLD','the lost lobby'],2.2,.7,{bg:'#120a1f',fg:'#b6f000',border:'#ff8a1f',font:'bold 40px "Trebuchet MS",Verdana,sans-serif'});moodSign.position.set(-5.4,2.35,7.82);moodSign.rotation.y=Math.PI;scene.add(moodSign);dynamic.signs.push(moodSign);
+  const frostPane=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.4),new THREE.MeshBasicMaterial({color:0xb8d8ea,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));frostPane.position.set(7.82,2.1,1.2);frostPane.rotation.y=-Math.PI/2;scene.add(frostPane);
   const c13=sign(['CHANNEL 13 STUDIOS','backstage · staff and club members'],4.4,.9,{bg:'#3a2466',fg:'#b6f000',border:'#19d3c5',font:'bold 46px "Trebuchet MS",Verdana,sans-serif'});c13.position.set(0,3.5,-5.98);deco.add(c13);
   for(const b of W.BOOTHS){const s=sign([b.label],1.8,.42,{bg:'#120a1f',fg:'#ff8a1f',font:'bold 60px "Trebuchet MS",Verdana,sans-serif'});s.position.set(b.x,2.95,b.z+W.CELL/2+.02);deco.add(s);}
   // Bubble Reef cabinet and tank.
@@ -96,7 +103,7 @@ export async function createWorld(canvas,getState,{onStatus=()=>{}}={}){
   const cards=new THREE.Group();for(let i=0;i<9;i++){const cd=box(.22,.14,.01,0xfff3d6,{basic:true});const a=i/9*Math.PI*2;cd.position.set(-11+Math.cos(a)*1.9,.7+((i*37)%10)/8,-19.6+Math.sin(a)*1.9);cd.lookAt(-11+Math.cos(a)*4,cd.position.y,-19.6+Math.sin(a)*4);cards.add(cd);}scene.add(cards);
   const pileGlow=new THREE.PointLight(0xff7ad9,8,9,1.5);pileGlow.position.set(-11,2.6,-19.5);scene.add(pileGlow);zone(pileGlow,'archive');
   // ---- objective beacon ----
-  const beacon=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,3.2,10,1,true),new THREE.MeshBasicMaterial({color:C.lime,transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false}));beacon.position.y=1.6;scene.add(beacon);
+  const beacon=new THREE.Mesh(new THREE.RingGeometry(.38,.58,24),new THREE.MeshBasicMaterial({color:C.lime,transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false}));beacon.rotation.x=-Math.PI/2;beacon.position.y=.04;scene.add(beacon);
   // ---- pet ----
   const pet=new THREE.Group();scene.add(pet);let petBuilt=null;
   function buildPet(id){pet.clear();petBuilt=id;const def=PETS.find(p=>p.id===id);if(!def||id==='none')return;const col=new THREE.Color(def.color),mat=new THREE.MeshLambertMaterial({color:col,emissive:col.clone().multiplyScalar(.35),flatShading:true});
@@ -139,13 +146,23 @@ export async function createWorld(canvas,getState,{onStatus=()=>{}}={}){
   function update(dt,view){const s=getState(),f=s.flags,set=s.settings;time+=dt;
     // Camera from game state.
     const moving=view.moving&&set.headBob&&!set.reduceMotion;bob+=moving?dt*9:0;camera.position.set(s.player.x,W.EYE+(moving?Math.sin(bob)*.035:0),s.player.z);camera.rotation.set(s.player.pitch,-s.player.yaw,0);camera.fov=view.cameraRaised?54:72;camera.updateProjectionMatrix();
+    const sway=set.reduceMotion?0:1,walk=view.moving?1:.35;flash.target.position.set(Math.sin(time*1.7)*0.045*sway*walk,Math.cos(time*1.3)*0.03*sway*walk,-1);fill.intensity=.45+.1*Math.sin(time*2.1);
     const here=W.roomAt(s.player.x,s.player.z)||'lobby',near=NEAR[here];for(const z of dynamic.zones)z.obj.visible=near.includes(z.room);
     // Doors slide open.
     for(const d of Object.values(dynamic.doors)){const want=d.def.flag?(f[d.def.flag]?1:0):1;d.open+=(want-d.open)*Math.min(1,dt*(set.noSudden?1.2:3));d.panel.position.y=1.25+d.open*2.6;d.panel.visible=d.open<.98;}
-    // The world drifts from inviting to uncanny as the chapter goes on. Scaled by the intensity setting.
-    const progress=(f.lobbyAnomaly+f.reefDone+f.echoRecorded+f.clubResponded+f.tape)/5,un=progress*[.35,.7,1][set.intensity];
-    hemi.intensity=(1.5-un*.75)*set.brightness;hemi.color.setHex(0xfff2e0).lerp(tmp2.setHex(0xb9a0ff),un);scene.fog.near=14-un*7;scene.fog.far=46-un*14;
-    for(const L of dynamic.lights){let k=1;if(!set.reduceMotion&&L.room!=='lobby'){k=1-.12*un*(.5+.5*Math.sin(time*1.7+L.phase));}else if(L.room==='lobby')k=1-un*.45;L.light.intensity=L.base*k*set.brightness;}
+    // Profile and chapter progress morph fog, walls, flashlight colour and room light.
+    const atm=readAtmosphere(s,{room:here,nearAnomaly:!!view.nearAnomaly,cameraRaised:!!view.cameraRaised,breach:!!view.breach});
+    const un=atm.dread;
+    hemi.intensity=atm.hemiIntensity;hemi.color.setHex(atm.hemiSky);hemi.groundColor.setHex(atm.hemiGround);
+    scene.background.setHex(atm.sky);scene.fog.color.setHex(atm.fog);scene.fog.near=atm.fogNear;scene.fog.far=atm.fogFar;
+    const flick=atm.flicker&&!set.reduceMotion?(.82+.18*Math.sin(time*17)+.08*Math.sin(time*41)):1;
+    flash.color.setHex(atm.flash);flash.intensity=atm.flashIntensity*set.brightness*flick*(view.cameraRaised?1.15:1);
+    fill.color.setHex(atm.flash);beamCone.material.color.setHex(atm.flash);beamCone.material.opacity=(atm.mood==='curious'?.2:.15)+atm.dread*.08;beamCone.visible=!set.reduceMotion;
+    for(const L of dynamic.lights){let k=atm.roomLight;if(!set.reduceMotion&&L.room!=='lobby'){k*=1-.18*un*(.5+.5*Math.sin(time*1.7+L.phase));}else if(L.room==='lobby')k*=1-un*.28;L.light.intensity=L.base*k*set.brightness;}
+    for(const w of dynamic.walls){const k=w.room==='lobby'?.92:.7+un*.25;w.mesh.material.color.setHex(w.baseWall).lerp(tmp2.setHex(atm.wall),Math.min(1,k));w.trim.material.color.setHex(atm.trim);}
+    for(const fl of dynamic.floors){fl.mesh.material.color.setHex(0xffffff).lerp(tmp2.setHex(atm.mood==='curious'?0x8eb4cc:atm.fog),atm.mood==='curious'?.62:atm.mood==='warm'?.18:atm.mood==='indexed'?.4:un*.28);}
+    frostPane.material.opacity=atm.weights.curious*.18+un*.22+(view.breach?.35:0);
+    if(moodSign.userData.mood!==atm.mood){moodSign.userData.mood=atm.mood;moodSign.material.map=textTexture(atm.signage,{w:512,h:256,bg:atm.mood==='curious'?'#0c1824':atm.mood==='indexed'?'#1b1030':'#120a1f',fg:atm.mood==='warm'?'#ff8a1f':atm.mood==='curious'?'#d4f0ff':'#b6f000',border:'#ff8a1f',font:'bold 40px "Trebuchet MS",Verdana,sans-serif'});moodSign.material.needsUpdate=true;}
     for(const fn of dynamic.anim)fn(time,dt,camera);
     // Encounter props follow the director's choice.
     for(const [id,obj] of Object.entries(dynamic.enc))obj.visible=s.encounters.lobby===id;
@@ -156,11 +173,11 @@ export async function createWorld(canvas,getState,{onStatus=()=>{}}={}){
     echo.visible=view.cameraRaised&&f.crtExamined;ghost.material.opacity=.4+.15*Math.sin(time*2);
     screenTimer-=dt;if(screenTimer<=0){drawScreen(s,time);screenTimer=.25;}
     // Beacon on the current objective.
-    const tgt=view.target;beacon.visible=!!tgt&&!view.cameraRaised;if(tgt){beacon.position.x=tgt.x;beacon.position.z=tgt.z;beacon.material.opacity=set.reduceMotion?.2:.16+.08*Math.sin(time*2.2);}
+    const tgt=view.target,nearTgt=tgt?Math.hypot(tgt.x-s.player.x,tgt.z-s.player.z):99;beacon.visible=!!tgt&&!view.cameraRaised&&nearTgt>1.6;if(tgt){beacon.position.x=tgt.x;beacon.position.z=tgt.z;beacon.material.opacity=set.reduceMotion?.4:.32+.16*Math.sin(time*2.2);}
     // Pet.
     if(petBuilt!==s.identity.pet)buildPet(s.identity.pet);if(pet.children.length){if(s.petFollowing){const sy=Math.sin(s.player.yaw),cy=Math.cos(s.player.yaw);const fwd=view.cameraRaised?-1:1.2,side=1.25;petTarget.set(s.player.x+sy*fwd+cy*side,1.1,s.player.z-cy*fwd+sy*side);if(f.tape===false&&f.routeChosen&&s.encounters.archive==='enc.archive.pet_escort')petTarget.set(-11,1.42,-16.02);}else if(seat)petTarget.set(-2.4,.6,-15.6);else petTarget.copy(petHome);
-      pet.position.lerp(petTarget,Math.min(1,dt*2.2));pet.position.y+=Math.sin(time*2.4)*.004;pet.lookAt(camera.position.x,pet.position.y,camera.position.z);pet.children.forEach(c=>{if(c.userData.wing)c.rotation.y=c.userData.wing*(.5+Math.sin(time*14)*.5);});}
-    renderer.render(scene,camera);}
+      pet.position.lerp(petTarget,Math.min(1,dt*2.2));pet.position.y+=Math.sin(time*2.4*atm.pet.bob)*.004;pet.lookAt(camera.position.x,pet.position.y,camera.position.z);pet.children.forEach(c=>{if(c.userData.wing)c.rotation.y=c.userData.wing*(.5+Math.sin(time*14)*.5);});pet.scale.setScalar(1-atm.pet.pale*.08);pet.visible=!atm.pet.hide||s.petFollowing;}
+    renderer.render(scene,camera);return atm;}
   const tmp2=new THREE.Color();
   function resize(w,h){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
   return{update,resize,ready,renderer,scene,camera,status:()=>({...dynamic.status}),stats:()=>({...loadStats,draw:{calls:renderer.info.render.calls,triangles:renderer.info.render.triangles}})};}

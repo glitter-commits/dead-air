@@ -10,7 +10,7 @@ export const LEGACY_SAVE_KEY='dead-air-channel13-v1'; // v0.2 save: read only, n
 export const SAVE_VERSION=3;
 export const AXES=['connection','certainty','discovery'];
 export const DEFAULT_SETTINGS={intensity:1,reduceMotion:false,noSudden:false,subtitles:true,sensitivity:1,invertY:false,headBob:true,textSize:1,brightness:1,audio:true,volume:.7};
-const FLAGS=['signedIn','petMet','petAsked','lobbyAnomaly','reefDone','clubOpen','crtExamined','echoRecorded','clubResponded','clubEncounterDone','hiddenOpen','archiveOpen','routeChosen','tape','ended'];
+const FLAGS=['signedIn','petMet','petAsked','lobbyAnomaly','reefDone','clubOpen','crtExamined','echoRecorded','clubResponded','clubEncounterDone','hiddenOpen','archiveOpen','routeChosen','tape','ended','signalStabilised'];
 export function newGame(seed=1){const flags={};for(const f of FLAGS)flags[f]=false;return{version:SAVE_VERSION,seed:seed>>>0,stage:'portal',identity:{nick:'',avatar:'comet',pet:'none'},player:{x:SPAWN.x,z:SPAWN.z,yaw:SPAWN.yaw,pitch:0},flags,axesSeed:{connection:0,certainty:0,discovery:0},decisions:{},profile:newProfile(),encounters:{},echoes:[],clues:[],journal:[],reef:newReef(),reefPlays:0,petFollowing:false,ending:null,legacy:{imported:false,dominant:null},settings:{...DEFAULT_SETTINGS},playSeconds:0};}
 // ---- identity ----
 export function cleanNick(text){return String(text??'').replace(/[^\p{L}\p{N}_ \-]/gu,'').trim().slice(0,14);}
@@ -72,6 +72,8 @@ export function clubEncounter(s){const it=INTERACTABLES.find(i=>i.encounter===s.
 export function chooseRoute(s,eventId){if(!s.flags.archiveOpen)return no('The archive is locked.');if(s.flags.routeChosen)return no('Already inside.');if(!['ev.route.direct','ev.route.wander'].includes(eventId))return no('Choose one.');decide(s,eventId);s.flags.routeChosen=true;chooseSlot(s,'archive');return{ok:true};}
 export function takeTape(s){if(!inReach(s,'tape'))return no('The recording is on the shelf behind the pile.');s.flags.tape=true;clue(s,'clue.final.tape');log(s,'Recovered the final recording.');return{ok:true,encounter:chooseSlot(s,'archive')};}
 export function logout(s,eventId){if(!inReach(s,'logout'))return no('Bring the recording to the LOG OUT door.');const key={'ev.end.preserve':'preserve','ev.end.understand':'understand','ev.end.beyond':'beyond'}[eventId];if(!key)return no('Choose one.');decide(s,eventId);s.flags.ended=true;s.ending=key;s.stage='ending';return{ok:true,ending:key};}
+// Atmosphere only. Stabilising a signal breach never records profile evidence and never opens a door.
+export function stabiliseSignal(s){if(!s.flags.reefDone)return no('The channel is still quiet.');if(s.flags.signalStabilised)return no('The picture is already holding.');s.flags.signalStabilised=true;log(s,'The icy static settled. The channel held.');return{ok:true};}
 // Starts the chapter again. Settings and the optional profile's consent are kept; evidence is cleared.
 export function restart(s,{keepIdentity=true,seed}={}){const n=newGame(seed??(s.seed+1));n.settings={...s.settings};n.profile.consent=s.profile.consent;n.profile.adaptive=s.profile.adaptive;n.profile.quiz={...s.profile.quiz};n.profile.quizSkipped=s.profile.quizSkipped;n.legacy={...s.legacy};n.axesSeed={...s.axesSeed};if(keepIdentity&&s.flags.signedIn){n.identity={...s.identity};}return n;}
 // Clears profile evidence only. Story progress, flags, clues and chosen encounters stay as they are;
@@ -113,6 +115,7 @@ export function sanitise(raw){
   if(!f.lobbyAnomaly)f.reefDone=false;f.clubOpen=f.reefDone;if(!f.reefDone)f.crtExamined=false;if(!f.crtExamined)f.echoRecorded=false;if(!f.echoRecorded){f.clubResponded=false;g.echoes=[];}else g.echoes=[CLUB.echo.id];
   f.archiveOpen=f.clubResponded;if(!f.clubResponded){f.clubEncounterDone=false;f.routeChosen=false;delete g.encounters.club;}if(!f.routeChosen){f.tape=false;delete g.encounters.archive;}if(!f.tape){f.ended=false;}if(!f.ended){g.ending=null;if(g.stage==='ending')g.stage='world';}else if(!g.ending){f.ended=false;g.stage='world';}
   f.hiddenOpen=g.encounters.club==='enc.club.hidden_viewing_room';
+  if(!f.reefDone)f.signalStabilised=false;
   if(f.signedIn&&!g.encounters.lobby)chooseSlot(g,'lobby');if(f.clubResponded&&!g.encounters.club)chooseSlot(g,'club');if(f.routeChosen&&!g.encounters.archive)chooseSlot(g,'archive');
   const p=raw.player;if(isObj(p)&&[p.x,p.z,p.yaw].every(Number.isFinite)&&canStand(p.x,p.z,f)&&roomAt(p.x,p.z)){const room=roomAt(p.x,p.z),open=room==='lobby'||room==='vestibule'||room==='nightline'||room==='diner',ok=open||(f.clubOpen&&(room==='corridor'||room==='stage'))||(room==='hidden'&&f.hiddenOpen)||(room==='archive'&&f.archiveOpen);if(ok)g.player={x:p.x,z:p.z,yaw:p.yaw,pitch:num(p.pitch,0,-1.2,1.2)};}
   return g;}
