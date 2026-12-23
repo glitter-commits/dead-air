@@ -78,3 +78,44 @@ body.reduce #pulse{animation:none}
 .portal.rotting .logo{text-shadow:2px 0 #ff4a6a,-2px 0 #4ad4ff,0 3px 0 #120a1f}
 .portal.rotting .panel{border-style:dashed}
 @media(max-width:780px){.portal.treehouse .splat{display:none}.th-banner{font-size:.82em}}
+
+/* Night-shift receiver */
+.v2title .top-tools .radio-launch {width:66px;color:#ffc584;font:bold 15px monospace}
+.receiver::backdrop {background:#05040bdd}
+.receiver {
+  width:min(500px,95vw);max-width:95vw;max-height:95dvh;padding:clamp(13px,4vw,24px);
+  color:#f7efe5;background:linear-gradient(145deg,#30293c,#161520 65%);
+  border:1px solid #66586f;border-radius:20px;box-shadow:0 20px 70px #000a;
+  font:15px/1.4 "Trebuchet MS",sans-serif;overscroll-behavior:contain
+}
+.receiver :is(header,.controls,.readout,.scale,h3) {display:flex;align-items:center;justify-content:space-between;gap:6px}
+.receiver h2,.receiver h3 {margin:0;font-size:21px}
+.receiver small,.receiver .entries {color:#c6bdd1}
+.receiver header small,.receiver h3 span,.receiver .entries b {color:#ffbc77;font:bold 13px monospace}
+.receiver button {border:1px solid #594e67;border-radius:10px;min-height:44px;min-width:44px;padding:8px;background:#302a3d;color:inherit;cursor:pointer;font:bold 14px sans-serif}
+.receiver button:hover,.receiver button[aria-pressed=true] {color:#91ffda;border-color:#91ffda}
+.receiver .crt {
+  margin:15px 0;padding:10px 15px 14px;border:2px solid #514b59;border-radius:14px;
+  background:repeating-linear-gradient(#09191b,#09191b 2px,#081416 2px,#081416 4px);
+  color:#8ce5c8;box-shadow:inset 0 2px 12px #000;font:14px monospace
+}
+.receiver .locked {color:#a7ffe1;border-color:#68c2a6;text-shadow:0 0 12px #78ffc888}
+.receiver strong {font: bold 38px monospace}
+.receiver .readout b {margin-left:auto}
+.receiver svg {display:block;width:100%;background:linear-gradient(#80ffd015 1px,transparent 1px),linear-gradient(90deg,#80ffd015 1px,transparent 1px);background-size:5% 25%}
+.receiver .ruler {height:14px;margin:10px 8px 0;position:relative;background:repeating-linear-gradient(90deg,#728d85 0 1px,transparent 1px 2.5%)}
+.receiver .ruler i {position:absolute;width:4px;height:18px;background:#ffac59;transform:translate(-50%,-4px)}
+.receiver input {width:100%;display:block;margin:0;height:44px;touch-action:none;cursor:ew-resize;accent-color:#86efce}
+.receiver .dial {
+  border-radius:50%;height:70px;flex:0 0 70px;touch-action:none;cursor:grab;user-select:none;
+  background:radial-gradient(circle,#34323f 30%,#181624 60%,transparent 61%),repeating-conic-gradient(#888292 0 2deg,#42394e 2deg 7deg);
+  box-shadow:0 0 0 4px #110e1a;display:flex;justify-content:center
+}
+.receiver .dial:before {content:'';height:21px;background:#ffc17a;width:4px;border-radius:3px;box-shadow:0 0 7px #ff9327}
+.receiver .dial:active {cursor:grabbing}
+.receiver .controls {font-size:14px;flex-wrap:wrap}
+.receiver .transcript {background:#100e19;border-left:3px solid #ffbc77;padding:12px;margin:18px 0;min-height:88px}
+.receiver h3 {font-size:17px}
+.receiver .entries {margin-top:10px;display:grid;gap:6px;font-size:14px}
+.receiver .entries button {text-align:left}
+.receiver .entries small {display:block;margin-top:4px;font-size:12px}

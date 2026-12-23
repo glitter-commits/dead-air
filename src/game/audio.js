@@ -53,3 +53,46 @@ export function setHum(level){setAtmosphere({dread:clamp01(level),weights:{warm:
 function clamp01(v){return Math.max(0,Math.min(1,v));}
 export function unlock(){ensure();}
 export function resetCaptions(){lastBand='';captionHold=0;}
+
+// The desk shares the master mute and volume. Its own switch always starts off.
+export function startReceiver() {
+  const c = ensure();
+  if (!c) return null;
+  const bus = c.createGain();
+  bus.connect(master);
+  const staticSource = makeNoise(c), filter = c.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.value = 2400;
+  const hiss = c.createGain(), hum = c.createGain(), carrier = c.createOscillator();
+  hiss.gain.value = hum.gain.value = 0;
+  staticSource.connect(filter).connect(hiss).connect(bus);
+  carrier.connect(hum).connect(bus);
+  staticSource.start();
+  carrier.start();
+  return {
+    tune({dial, strength}, chime) {
+      const t = c.currentTime;
+      hiss.gain.setTargetAtTime(.14 * (1-strength), t, .035);
+      hum.gain.setTargetAtTime(.015 + .055 * strength, t, .035);
+      carrier.frequency.setTargetAtTime(90 + (dial-880)*.3, t, .02);
+      if (!chime) return;
+      [440, 660].forEach((frequency, i) => {
+        const note = c.createOscillator(), level = c.createGain(), at = t+i*.09;
+        note.frequency.value = frequency;
+        level.gain.setValueAtTime(0, at);
+        level.gain.linearRampToValueAtTime(.12, at+.012);
+        level.gain.exponentialRampToValueAtTime(.0001, at+.36);
+        note.connect(level).connect(bus);
+        note.start(at);
+        note.stop(at+.37);
+      });
+    },
+    stop() {
+      const t = c.currentTime;
+      bus.gain.setTargetAtTime(0, t, .006);
+      carrier.stop(t+.05);
+      staticSource.stop(t+.05);
+      carrier.onended = () => bus.disconnect();
+    }
+  };
+}
